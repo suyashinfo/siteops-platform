@@ -253,9 +253,9 @@ function loadSample(){
   {material_id:"RRU-8841",description:"Remote Radio Unit 2.5GHz",warehouse:"CRST Dallas",market:"Dallas",qty_available:5,aging_days:132,owner:"Customer",condition:"Good",surplus:"Yes"},
   {material_id:"ANT-5520",description:"Panel Antenna",warehouse:"CRST Fort Worth",market:"Fort Worth",qty_available:4,aging_days:96,owner:"Customer",condition:"Good",surplus:"Yes"},
   {material_id:"PWR-CAB-01",description:"Power Cabinet",warehouse:"CRST Houston",market:"Houston",qty_available:1,aging_days:210,owner:"Customer",condition:"Good",surplus:"Yes"},
-  {material_id:"CBL-JMP-10",description:"Jumper Cable 10m",warehouse:"CRST Dallas",market:"Dallas",qty_available:20,aging_days:64,owner:"Ericsson",condition:"Good",surplus:"No"},
+  {material_id:"CBL-JMP-10",description:"Jumper Cable 10m",warehouse:"CRST Dallas",market:"Dallas",qty_available:20,aging_days:64,owner:"Client",condition:"Good",surplus:"No"},
   {material_id:"SC-RAD-01",description:"Small Cell Radio",warehouse:"CRST Dallas",market:"Dallas",qty_available:1,aging_days:88,owner:"Customer",condition:"Good",surplus:"Yes"},
-  {material_id:"BB-6630",description:"Baseband Unit",warehouse:"CRST Dallas",market:"Dallas",qty_available:2,aging_days:41,owner:"Ericsson",condition:"Good",surplus:"No"},
+  {material_id:"BB-6630",description:"Baseband Unit",warehouse:"CRST Dallas",market:"Dallas",qty_available:2,aging_days:41,owner:"Client",condition:"Good",surplus:"No"},
   {material_id:"ANT-OMNI-02",description:"Omni Antenna",warehouse:"CRST Houston",market:"Houston",qty_available:6,aging_days:190,owner:"Customer",condition:"Damaged",surplus:"Yes"}];
  DB.deliveries=[
   {delivery_id:"DL-501",site_id:"DAL-1077",material_id:"ANT-5520",qty:3,from_warehouse:"Distributor",status:"In Transit",ship_date:dOff(-1),eta:dOff(6),need_by_date:dOff(2),pod:"",carrier:"Carrier A"},
@@ -984,7 +984,7 @@ function deliverableRows(){const D=[];
   .forEach(d=>D.push({scope:"Logistics",site_id:s.site_id,deliverable:d,frequency:"Per site / periodic",status:m?m.deliveredPct+"% material delivered":"No BOM"}));});
  return D}
 function vDeliverables(){const rows=deliverableRows();
- return `<div class="banner blue">Every SOW deliverable, generated from live data. Download the full Excel workbook (all registers + reports) or individual CSVs for upload into Ericsson-designated tools. This platform supports the system of record — it does not replace Site Tracker / TOR / VQA.</div>
+ return `<div class="banner blue">Every SOW deliverable, generated from live data. Download the full Excel workbook (all registers + reports) or individual CSVs for upload into client-designated tools. This platform supports the system of record — it does not replace Site Tracker / TOR / VQA.</div>
  <div class="panel"><h3>Deliverables register — CX (9) + Logistics (8), per site</h3>
  ${table(rows,[["scope","Scope",r=>pill(r.scope)],["site_id","Site",siteLink],["deliverable","Deliverable"],["frequency","Frequency"],["status","Live status"]])}</div>
  <div class="panel noprint"><h3>Generate reports</h3>
@@ -1013,7 +1013,7 @@ function vAutomation(){return `<div class="grid2">
  ${table([
   {a:"COP content judgement & submission",w:"SOW prohibits AI altering COP. Platform flags; engineer approves and submits in TOR."},
   {a:"VSS sessions & crew alignment",w:"Human supervision, safety and build-sequence calls."},
-  {a:"Structural / RF / rigging approvals",w:"Licensed / Ericsson-designated authority only."},
+  {a:"Structural / RF / rigging approvals",w:"Licensed / client-designated authority only."},
   {a:"Customer & Sr CM communication",w:"Platform drafts status; humans send through approved channels."},
   {a:"Call-off, scrap & reallocation decisions",w:"Platform recommends with reasons; engineer confirms commercial impact."},
   {a:"Milestone actualization in systems of record",w:"Platform prepares evidence pack; human actualizes in Site Tracker / TOR / VQA."}],
