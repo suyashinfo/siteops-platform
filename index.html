@@ -139,19 +139,26 @@ function download(name,content,type){try{
  return pendingDownload;
 }catch(e){setNotice("Export failed: "+e.message,true);throw e}}
 function showDownloadSheet(canShareFiles){const d=pendingDownload,el=$("dlSheet");if(!d||!el)return;
+ const shareBtn=(canShareFiles||isIOSDevice())?`<button onclick="sharePendingDownload()">Share via WhatsApp / Mail</button>`:"";
  el.innerHTML=`<h3>File ready</h3><div class="small">${esc(d.name)} · ${fmtSize(d.blob.size)}</div>
- <div class="row">${canShareFiles?`<button onclick="sharePendingDownload()">Share / Save file</button>`:""}
- <a class="btn ${canShareFiles?"ghost":""}" href="${d.url}" download="${esc(d.name)}">Download</a>
+ <div class="row">${shareBtn}
+ <a class="btn ghost" href="${d.url}" download="${esc(d.name)}">Download</a>
  <a class="btn ghost" href="${d.url}" target="_blank" rel="noopener">Open file</a>
  <button class="ghost" onclick="closeDownloadSheet()">Close</button></div>
- <p class="small" style="margin-top:10px">On iPhone use <b>Share / Save file</b>, then choose Save to Files, Mail, Teams or WhatsApp. The file is not sent until you pick where it goes.</p>`;
+ <p class="small" style="margin-top:10px">Tap <b>Share via WhatsApp / Mail</b> and pick the app. If this browser does not offer sharing, tap <b>Download</b>, then open the Files app, find the ZIP in Downloads, long-press it and Share to WhatsApp or Mail. Opening this page in Safari also enables direct sharing.</p>`;
  el.classList.add("show")}
 function closeDownloadSheet(){const el=$("dlSheet");if(el)el.classList.remove("show")}
 async function sharePendingDownload(){const d=pendingDownload;if(!d)return;
- try{await navigator.share({files:[d.file],title:d.name});closeDownloadSheet();
-  setNotice("Shared "+d.name+".")}
- catch(e){if(e&&e.name==="AbortError")return;
-  setNotice("Share failed ("+(e.message||e)+"). Use Download or Open file instead.",true)}}
+ if(!navigator.share){setNotice("This browser does not support direct sharing. Use Download, then share the ZIP from the Files app, or open this page in Safari.",true);return}
+ const variants=[{files:[d.file]},
+  {files:[new File([d.blob],d.name,{type:"application/octet-stream"})]},
+  {files:[d.file],title:d.name,text:d.name}];
+ let lastErr=null;
+ for(const v of variants){
+  try{if(navigator.canShare&&!navigator.canShare(v))continue;
+   await navigator.share(v);closeDownloadSheet();setNotice("Shared "+d.name+".");return}
+  catch(e){if(e&&e.name==="AbortError")return;lastErr=e}}
+ setNotice("Direct share not available here"+(lastErr?" ("+(lastErr.message||lastErr)+")":"")+". Use Download, then share the ZIP from the Files app to WhatsApp or Mail, or open this page in Safari.",true)}
 function toCSV(rows){if(!rows.length)return "";const h=Object.keys(rows[0]);const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;return [h.join(",")].concat(rows.map(r=>h.map(k=>q(r[k])).join(","))).join("\n")}
 
 /* ============ data model ============ */
