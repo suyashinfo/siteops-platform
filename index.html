@@ -61,6 +61,14 @@ a.site{color:var(--purple-dark);font-weight:600;cursor:pointer;text-decoration:n
 @media(max-width:1150px){.cards{grid-template-columns:repeat(3,1fr)}.grid2,.grid3{grid-template-columns:1fr}
  .sidebar{width:200px;flex-basis:200px}.topbar,.toolbar,.wrap{padding-left:20px;padding-right:20px}}
 @media(max-width:760px){.shell{flex-direction:column}.sidebar{width:100%;flex:none;height:auto;position:static}.nav{display:flex;flex-wrap:wrap;gap:4px}.tab{width:auto}.nav-label{width:100%}}
+.b-green{background:#00c853;color:#fff}.b-red{background:#ff1744;color:#fff}
+.toast{display:none;position:fixed;left:14px;right:14px;bottom:16px;z-index:1200;background:#14161f;color:#fff;padding:13px 16px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.toast.show{display:block}.toast.err{background:#9b1c1c}
+.dlsheet{display:none;position:fixed;left:0;right:0;bottom:0;z-index:1300;background:#fff;border-top:2px solid #e2d4fb;border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.25);padding:20px}
+.dlsheet.show{display:block}.dlsheet h3{margin:0 0 4px;font-size:16px}.dlsheet .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.dlsheet a.btn{background:var(--purple);color:#fff;padding:13px 18px;border-radius:9px;font-weight:700;text-decoration:none;font-size:15px}
+.dlsheet a.btn.ghost{background:#fff;color:var(--purple-dark);border:1px solid #e2d4fb}
+.dlsheet button{padding:13px 18px;font-size:15px}
 @media print{.sidebar,.toolbar,.noprint{display:none!important}body{background:#fff}.wrap{padding:0}.panel{box-shadow:none}}
 </style></head><body>
 <div class="shell">
@@ -84,6 +92,8 @@ a.site{color:var(--purple-dark);font-weight:600;cursor:pointer;text-decoration:n
 <main class="wrap" id="content"></main>
 </div>
 </div>
+<div class="toast" id="toast" role="status"></div>
+<div class="dlsheet" id="dlSheet" role="dialog" aria-label="File ready"></div>
 <div class="modalback" id="modal"><div class="modal"><div class="modalhead"><h3 id="modalTitle">Site</h3><button class="ghost" onclick="closeModal()">Close</button></div><div class="modalbody" id="modalBody"></div></div></div>
 <script>
 "use strict";
@@ -106,14 +116,49 @@ function bar(p){const c=p>=90?"g":p>=60?"a":"r";return `<div style="display:flex
 function table(rows,cols){if(!rows.length)return `<p class="small">No records. Import data or load the sample portfolio.</p>`;
  return `<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[2]?c[2](r):esc(r[c[0]]||"-")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
 const siteLink=r=>`<a class="site" onclick="siteDetail('${esc(r.site_id)}')">${esc(r.site_id)}</a>`;
-function setNotice(t,bad){const n=$("notice");n.textContent=t;n.className="notice"+(bad?" err":"")}
-function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type:type||"text/csv"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+let toastTimer=null;
+function setNotice(t,bad){const n=$("notice");if(n){n.textContent=t;n.className="notice"+(bad?" err":"")}
+ const toast=$("toast");if(toast){toast.textContent=t;toast.className="toast show"+(bad?" err":"");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.className="toast"},7000)}}
+window.addEventListener("error",e=>{try{setNotice("Something went wrong: "+(e.message||"unknown error")+". Your data is still saved on this device.",true)}catch(_){}});
+window.addEventListener("unhandledrejection",e=>{try{setNotice("Something went wrong: "+((e.reason&&e.reason.message)||e.reason||"unknown error"),true)}catch(_){}})
+let pendingDownload=null;
+function isIOSDevice(){return /iP(hone|ad|od)/.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+function fmtSize(n){return n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
+function download(name,content,type){try{
+ const blob=content instanceof Blob?content:new Blob([content],{type:type||"text/csv"});
+ const file=(typeof File!=="undefined")?new File([blob],name,{type:blob.type||type||"application/octet-stream"}):blob;
+ const url=URL.createObjectURL(blob);
+ if(pendingDownload&&pendingDownload.url)try{URL.revokeObjectURL(pendingDownload.url)}catch(e){}
+ pendingDownload={name,blob,file,url};
+ const canShareFiles=!!(navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[file]})}catch(e){return false}})());
+ if(isIOSDevice()||canShareFiles){showDownloadSheet(canShareFiles)}
+ else{const a=document.createElement("a");a.href=url;a.download=name;a.style.display="none";
+  document.body.appendChild(a);a.click();setTimeout(()=>{a.remove()},600);
+  setNotice("Downloaded "+name+" ("+fmtSize(blob.size)+").")}
+ return pendingDownload;
+}catch(e){setNotice("Export failed: "+e.message,true);throw e}}
+function showDownloadSheet(canShareFiles){const d=pendingDownload,el=$("dlSheet");if(!d||!el)return;
+ el.innerHTML=`<h3>File ready</h3><div class="small">${esc(d.name)} · ${fmtSize(d.blob.size)}</div>
+ <div class="row">${canShareFiles?`<button onclick="sharePendingDownload()">Share / Save file</button>`:""}
+ <a class="btn ${canShareFiles?"ghost":""}" href="${d.url}" download="${esc(d.name)}">Download</a>
+ <a class="btn ghost" href="${d.url}" target="_blank" rel="noopener">Open file</a>
+ <button class="ghost" onclick="closeDownloadSheet()">Close</button></div>
+ <p class="small" style="margin-top:10px">On iPhone use <b>Share / Save file</b>, then choose Save to Files, Mail, Teams or WhatsApp. The file is not sent until you pick where it goes.</p>`;
+ el.classList.add("show")}
+function closeDownloadSheet(){const el=$("dlSheet");if(el)el.classList.remove("show")}
+async function sharePendingDownload(){const d=pendingDownload;if(!d)return;
+ try{await navigator.share({files:[d.file],title:d.name});closeDownloadSheet();
+  setNotice("Shared "+d.name+".")}
+ catch(e){if(e&&e.name==="AbortError")return;
+  setNotice("Share failed ("+(e.message||e)+"). Use Download or Open file instead.",true)}}
 function toCSV(rows){if(!rows.length)return "";const h=Object.keys(rows[0]);const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;return [h.join(",")].concat(rows.map(r=>h.map(k=>q(r[k])).join(","))).join("\n")}
 
 /* ============ data model ============ */
 const TABLES=["sites","milestones","cx_quality","punch","materials","inventory","deliveries","defects","risks"];
 let DB={}; TABLES.forEach(t=>DB[t]=[]);
 let photos=[]; // on-device photo QA results (not persisted as images)
+let qaSiteSel="",qaShotSel="";
 let active="Executive Dashboard", scopeFilter="All", searchQ="", myOnly=false;
 let currentUser=localStorage.getItem("siteops_user")||"", currentRole=localStorage.getItem("siteops_role")||"Project Manager";
 let audit=[]; try{audit=JSON.parse(localStorage.getItem("siteops_audit")||"[]")}catch(e){}
@@ -132,7 +177,8 @@ const CX_MILESTONES=["Readiness Review","CX Start","First-Day VSS","Construction
 const LOG_MILESTONES=["BOM Ready","Material in Market","Hardware Call-Off","Delivery Readiness","Material Delivered to Site","Surplus Returned / Closed"];
 function scopeOf(s){const cx=yes(s.cx_in_scope),lg=yes(s.logistics_in_scope);return cx&&lg?"Both scopes":cx?"CX only":lg?"Logistics only":"Unassigned"}
 function siteById(id){return DB.sites.find(s=>normId(s.site_id)===normId(id))}
-function save(){try{localStorage.setItem("siteops_db_v1",JSON.stringify(DB))}catch(e){}}
+let saveWarned=false;
+function save(){try{localStorage.setItem("siteops_db_v1",JSON.stringify(DB))}catch(e){if(!saveWarned){saveWarned=true;setNotice("Warning: could not save to this device ("+e.message+"). Export a backup/update pack now.",true)}}}
 function restore(){try{const s=localStorage.getItem("siteops_db_v1");if(s){const d=JSON.parse(s);TABLES.forEach(t=>DB[t]=d[t]||[]);return DB.sites.length>0}}catch(e){}return false}
 
 /* ============ sample portfolio (dates relative to today so SLA logic is live) ============ */
@@ -304,13 +350,16 @@ function ingest(name,rows,msgs){rows=normDates(rows.map(mapRow)).filter(r=>Objec
   const t=tableFor(name,rows);
   if(t==="sites"){rows.forEach(r=>{if(!r.site_id)return;const ex=siteById(r.site_id);
     if(ex)Object.assign(ex,r);else DB.sites.push(r)})}
-  else DB[t]=rows;
+  else{const keyFn=(typeof MERGE_KEYS!=="undefined"&&MERGE_KEYS[t])?MERGE_KEYS[t]:null;
+   rows.forEach(r=>{const ex=keyFn?DB[t].find(x=>keyFn(x)===keyFn(r)):null;
+    if(ex)Object.assign(ex,r);else DB[t].push(r)})}
   msgs.push(`${name} -> ${t} (${rows.length} rows)`)}
 async function importFiles(fileList){let msgs=[];
  for(const f of fileList){try{const ln=f.name.toLowerCase();
   if(ln.endsWith(".json")){const d=JSON.parse(await f.text());
-    if(d.siteops_pack){msgs.push(f.name+" update pack: "+mergePack(d));continue}
+    if(d.db&&Object.keys(d).some(k=>/_pack$/.test(k)&&d[k])){msgs.push(f.name+" update pack: "+mergePack(d));continue}
     TABLES.forEach(t=>{if(Array.isArray(d[t]))DB[t]=d[t]});msgs.push(f.name+" (JSON restore)");continue}
+  if(ln.endsWith(".xls")){msgs.push(f.name+" FAILED: old .xls format not supported - save as .xlsx or .csv and re-import");continue}
   if(ln.endsWith(".zip")){msgs.push(f.name+" photo pack: "+await importPhotoPack(await f.arrayBuffer()));continue}
   if(ln.endsWith(".xlsx")){const sheets=await parseXLSX(await f.arrayBuffer());
     sheets.forEach(sh=>ingest(f.name+" ["+sh.sheet+"]",sh.rows,msgs));continue}
@@ -501,8 +550,8 @@ function vPhotoCOP(){const rows=filteredSites().filter(s=>yes(s.cx_in_scope)).ma
  const shotTypes=[...new Set(Object.values(PHOTO_MATRIX).flatMap(o=>Object.keys(o)))];
  return filterBar()+`<div class="banner blue"><b>Phone photo verification.</b> Each crew photo is checked for capture time, GPS distance from site, device, reuse across sites, image quality, and content subject (local CV model, claimed shot type vs detected). Flagged for engineer review; photos and COP submissions are not altered.</div>
  <div class="panel noprint"><h3>Verify crew phone photos</h3><div class="filters">
- <select id="qaSite">${DB.sites.filter(s=>yes(s.cx_in_scope)).map(s=>`<option>${esc(s.site_id)}</option>`).join("")}</select>
- <select id="qaShot">${shotTypes.map(t=>`<option>${esc(t)}</option>`).join("")}</select>
+ <select id="qaSite" onchange="qaSiteSel=this.value">${DB.sites.filter(s=>yes(s.cx_in_scope)).map(s=>`<option ${s.site_id===qaSiteSel?"selected":""}>${esc(s.site_id)}</option>`).join("")}</select>
+ <select id="qaShot" onchange="qaShotSel=this.value">${shotTypes.map(t=>`<option ${t===qaShotSel?"selected":""}>${esc(t)}</option>`).join("")}</select>
  <label class="filebtn">Select photos<input id="qaFiles" type="file" multiple accept="image/*" style="display:none" onchange="runPhotoQA(this.files)"></label>
  <button class="ghost" onclick="exportTrainingSet()">Export labelled training set</button>
  <span class="small" id="cvStatus">${SiteCV.status()}</span>
@@ -518,10 +567,10 @@ function photoTable(){return table(photos.map((p,i)=>({...p,_i:i})),
  [["thumb","Photo",r=>r.thumb?`<img class="thumb" src="${r.thumb}">`:"-"],["site_id","Site"],["shot_type","Shot type"],["file","File"],
   ["taken","Taken (phone)"],["gps","GPS / distance to site"],["device","Device"],
   ["dims","Resolution"],["detected","Detected (CV)"],["verdict","Verification",r=>pill(r.verdict)],["reason","Checks"],
-  ["content","Content check (engineer)",r=>r.content==="Approved"?'<span class="badge b-green">Content approved</span>'
-   :r.content==="Rejected"?'<span class="badge b-red">Content rejected</span>'
+  ["content","Content check (engineer)",r=>r.content==="Approved"?'<span class="pill good">Content approved</span> <button class="ghost" onclick="contentCheck('+r._i+',\'\')">Undo</button>'
+   :r.content==="Rejected"?'<span class="pill bad">Content rejected</span> <button class="ghost" onclick="contentCheck('+r._i+',\'\')">Undo</button>'
    :`<button class="ghost" onclick="contentCheck(${r._i},'Approved')">Approve</button> <button class="ghost" onclick="contentCheck(${r._i},'Rejected')">Reject</button>`],
-  ["_i","Action",r=>r.verdict!=="Verified"?`<button class="ghost" onclick="photoToPunch(${r._i})">Create punch</button>`:"-"]])}
+  ["_i","Action",r=>r._punched?'<span class="pill warn">Punch created</span>':r.verdict!=="Verified"?`<button class="ghost" onclick="photoToPunch(${r._i})">Create punch</button>`:"-"]])}
 
 /* CV content verification: local YOLO11n ONNX model in the browser
    (onnxruntime-web WASM, same pattern as Data Center Inventory Agent).
@@ -616,7 +665,7 @@ function cvContentVerdict(shot,dets){const expected=CV_EXPECTED[shot];
  if(strong.length)return{text:"Content mismatch suspected: claimed "+shot+", detected "+
   strong.map(([c,s])=>c+" ("+s.toFixed(2)+")").join(", "),mismatch:true};
  return{text:"content check: expected "+expected.join(" / ")+" not clearly detected ("+summary+")",mismatch:true}}
-async function exportTrainingSet(){const labelled=photos.filter(p=>p._file&&p.content);
+async function exportTrainingSet(){try{const labelled=photos.filter(p=>p._file&&p.content);
  if(!labelled.length){setNotice("No labelled photos yet. Approve or reject photo content first - those decisions are the training labels.",true);return}
  const enc=new TextEncoder(),files=[],rows=[];
  for(let i=0;i<labelled.length;i++){const p=labelled[i];
@@ -626,10 +675,14 @@ async function exportTrainingSet(){const labelled=photos.filter(p=>p._file&&p.co
    expected_classes:(CV_EXPECTED[p.shot_type]||[]).join(" | "),site_id:p.site_id,verdict:p.verdict})}
  files.push({name:"labels.csv",data:enc.encode(toCSV(rows))});
  download("CXLogistics_TrainingSet_"+iso(today())+".zip",makeZipStore(files),"application/zip");
- setNotice("Training set exported: "+labelled.length+" labelled photo(s). Approved = correct subject, Rejected = wrong subject examples.")}
+ setNotice("Training set ready: "+labelled.length+" labelled photo(s). Approved = correct subject, Rejected = wrong subject examples.");
+ }catch(e){setNotice("Training set export failed: "+e.message,true)}}
 
-function contentCheck(i,decision){const p=photos[i];if(!p)return;p.content=decision;
+function contentCheck(i,decision){const p=photos[i];if(!p)return;const prev=p.content||"";p.content=decision;
  const reg=DB.cx_quality.find(q=>normId(q.site_id)===normId(p.site_id)&&q.shot_type===p.shot_type);
+ if(!decision){if(prev==="Approved"&&reg)reg.approved=Math.max(0,num(reg.approved)-1);
+  if(prev==="Rejected"){p.verdict="Engineer review";p.reason=String(p.reason||"").replace(/;?\s*Content rejected by engineer[^;]*/,"")}
+  logAudit("Photo content decision undone",p.site_id+" "+p.shot_type+" "+p.file);save();render(active);return}
  if(decision==="Approved"){if(reg){reg.approved=Math.min(num(reg.required)||99,num(reg.approved)+1);
    reg.last_review_date=iso(today());reg.reviewer=currentUser||"Engineer"}
   logAudit("Photo content approved",p.site_id+" "+p.shot_type+" "+p.file)}
@@ -698,7 +751,7 @@ function verifyPhoto(ex,siteRec,hash){const checks=[];let level=0; /* 0 verified
  return{level,checks,gpsTxt,device:[ex.make,ex.model].filter(Boolean).join(" ")||"unknown device",
   taken:ex.taken?ex.taken.replace(/^(\d{4}):(\d{2}):(\d{2})/,"$1-$2-$3"):"—"}}
 
-async function runPhotoQA(files){const site=$("qaSite").value,shot=$("qaShot").value;let added=0;
+async function runPhotoQA(files){const site=$("qaSite").value,shot=$("qaShot").value;qaSiteSel=site;qaShotSel=shot;let added=0;
  for(const f of files){try{const bmp=await createImageBitmap(f);
   const w=160,h=Math.max(1,Math.round(160*bmp.height/bmp.width));
   const cv=document.createElement("canvas");cv.width=w;cv.height=h;const ctx=cv.getContext("2d");ctx.drawImage(bmp,0,0,w,h);
@@ -732,7 +785,7 @@ async function runPhotoQA(files){const site=$("qaSite").value,shot=$("qaShot").v
   const tc=document.createElement("canvas");tc.width=148;tc.height=Math.round(148*bmp.height/bmp.width);
   tc.getContext("2d").drawImage(bmp,0,0,tc.width,tc.height);
   photos.push({site_id:site,shot_type:shot,file:f.name,dims:bmp.width+"x"+bmp.height,blur,bright,hash,verdict,taken:ver.taken,gps:ver.gpsTxt,device:ver.device,reason:reasons.join("; "),detected,_file:f,thumb:tc.toDataURL("image/jpeg",0.7)});
-  added++}catch(e){photos.push({site_id:site,shot_type:shot,file:f.name,dims:"-",blur:"-",bright:"-",hash:"",verdict:"Engineer review",reason:"Could not decode image: "+e.message,thumb:""})}}
+  added++}catch(e){photos.push({site_id:site,shot_type:shot,file:f.name,dims:"-",blur:"-",bright:"-",hash:"",verdict:"Engineer review",taken:"—",gps:"not checked (decode failed)",device:"unknown device",detected:"not checked",reason:"Could not decode image on this device (HEIC?): "+e.message+". Original kept for the pack; engineer to review.",_file:f,thumb:""});added++}}
  /* feed approved technical passes into the photo register (engineer still approves content) */
  const pass=photos.filter(p=>p.site_id===site&&p.shot_type===shot&&p.verdict==="Verified").length;
  let reg=DB.cx_quality.find(q=>normId(q.site_id)===normId(site)&&q.shot_type===shot);
@@ -741,7 +794,7 @@ async function runPhotoQA(files){const site=$("qaSite").value,shot=$("qaShot").v
  reg.received=Math.max(num(reg.received),photos.filter(p=>p.site_id===site&&p.shot_type===shot).length);
  reg.last_review_date=iso(today());save();render(active);
  setNotice(`Photo verification complete: ${added} photo(s) for ${site} / ${shot}. ${pass} verified. Engineer approval still required for COP.`)}
-function photoToPunch(i){const p=photos[i];DB.punch.push({punch_id:"PN-"+(1000+DB.punch.length+1),site_id:p.site_id,
+function photoToPunch(i){const p=photos[i];if(!p||p._punched){setNotice("Punch already created for this photo.",true);return}p._punched=true;DB.punch.push({punch_id:"PN-"+(1000+DB.punch.length+1),site_id:p.site_id,
  item:`Photo retake required (${p.shot_type}): ${p.file} — ${p.reason}`,severity:"Major",status:"Open",owner:"Build SP",
  raised_date:iso(today()),due_date:dOff(2),source:"Photo QA"});save();render(active);setNotice("Punch item created for "+p.file)}
 
@@ -749,8 +802,8 @@ function vCrew(){const shotTypes=[...new Set(Object.values(PHOTO_MATRIX).flatMap
  return `<div class="panel"><h3>Crew photo upload — on site</h3>
  <div class="hint">1. Select site and shot type. 2. Take photos with the phone camera, or select original photos from the gallery. 3. Check the verdict before leaving site — retake Failed photos immediately. 4. Export the photo pack (original photos + verification report in one ZIP) and send that file to the remote team by email, Teams or shared drive. Upload originals to VQA as instructed.</div>
  <div class="filters">
- <select id="qaSite" style="font-size:15px;padding:11px">${DB.sites.filter(x=>yes(x.cx_in_scope)).map(x=>`<option>${esc(x.site_id)}</option>`).join("")}</select>
- <select id="qaShot" style="font-size:15px;padding:11px">${shotTypes.map(t=>`<option>${esc(t)}</option>`).join("")}</select></div>
+ <select id="qaSite" onchange="qaSiteSel=this.value" style="font-size:15px;padding:11px">${DB.sites.filter(x=>yes(x.cx_in_scope)).map(x=>`<option ${x.site_id===qaSiteSel?"selected":""}>${esc(x.site_id)}</option>`).join("")}</select>
+ <select id="qaShot" onchange="qaShotSel=this.value" style="font-size:15px;padding:11px">${shotTypes.map(t=>`<option ${t===qaShotSel?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
  <div class="filters">
  <label class="filebtn" style="font-size:15px;padding:13px 18px">Take photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="runPhotoQA(this.files)"></label>
  <label class="filebtn ghost" style="font-size:15px;padding:13px 18px">Select original photos<input type="file" multiple accept="image/*" style="display:none" onchange="runPhotoQA(this.files)"></label>
@@ -793,41 +846,35 @@ async function unzipBinary(buf){const dv=new DataView(buf),u8=new Uint8Array(buf
        data=new Uint8Array(await new Response(stream).arrayBuffer())}
   out[name]=data;off+=46+nlen+elen+clen}
  return out}
-async function exportPhotoPack(){const withFiles=photos.filter(p=>p._file);
+async function exportPhotoPack(){try{const withFiles=photos.filter(p=>p._file);
  if(!withFiles.length){setNotice("Verify photos first, then export the pack.",true);return}
  const enc=new TextEncoder(),files=[],manifest=[];
  for(let i=0;i<withFiles.length;i++){const p=withFiles[i];
   const safe=p.site_id+"_"+p.shot_type.replace(/[^A-Za-z0-9]+/g,"-")+"_"+(i+1)+"_"+p.file.replace(/[^\w.\-]+/g,"_");
   files.push({name:"photos/"+safe,data:new Uint8Array(await p._file.arrayBuffer())});
   manifest.push({site_id:p.site_id,shot_type:p.shot_type,file:safe,original_file:p.file,taken:p.taken||"",
-   gps:p.gps||"",device:p.device||"",resolution:p.dims,verdict:p.verdict,checks:p.reason,detected:p.detected||"",hash:p.hash})}
+   gps:p.gps||"",device:p.device||"",resolution:p.dims,verdict:p.verdict,content:p.content||"",checks:p.reason,detected:p.detected||"",hash:p.hash})}
  files.push({name:"manifest.json",data:enc.encode(JSON.stringify(
   {siteops_photo_pack:true,exported_at:new Date().toISOString(),exported_by:currentUser||"crew",photos:manifest},null,2))});
  files.push({name:"verification_report.csv",data:enc.encode(toCSV(manifest))});
  const site=withFiles[0].site_id;
  download("CXLogistics_PhotoPack_"+site+"_"+iso(today())+".zip",makeZipStore(files),"application/zip");
  logAudit("Photo pack exported",site+" · "+withFiles.length+" photos");
- setNotice("Photo pack exported: "+withFiles.length+" original photo(s) + verification report. Send this ZIP to the remote team.")}
+ const skipped=photos.length-withFiles.length;
+ setNotice("Photo pack ready: "+withFiles.length+" original photo(s) + verification report"+(skipped?" ("+skipped+" without original file not included)":"")+". Share/save the ZIP and send it to the remote team.");
+ }catch(e){setNotice("Photo pack export failed: "+e.message,true)}}
 async function importPhotoPack(buf){const entries=await unzipBinary(buf);
- const mf=entries["manifest.json"];if(!mf)throw new Error("no manifest.json — not a SiteOps photo pack");
+ const mf=entries["manifest.json"];if(!mf)throw new Error("no manifest.json — not a photo pack from this tool");
  const pack=JSON.parse(new TextDecoder().decode(mf));
- if(!pack.siteops_photo_pack)throw new Error("not a SiteOps photo pack");
+ if(!Object.keys(pack).some(k=>/_photo_pack$/.test(k)&&pack[k]))throw new Error("not a photo pack from this tool");
  let added=0;
  for(const m of pack.photos||[]){const data=entries["photos/"+m.file]||entries[m.file];
   let thumb="";
   if(data){try{const bmp=await createImageBitmap(new Blob([data]));
-   let detected="";
-  try{const dets=await SiteCV.detect(bmp);
-   if(dets){const cvv=cvContentVerdict(shot,dets);
-    detected=[...new Set(dets.map(d=>d.cls))].join(", ")||"none";
-    reasons.push(cvv.text);
-    if(cvv.mismatch)downgrade("Engineer review")}
-   else detected="model not loaded";
-  }catch(e){detected="CV check failed"}
-  const tc=document.createElement("canvas");tc.width=148;tc.height=Math.round(148*bmp.height/bmp.width);
+   const tc=document.createElement("canvas");tc.width=148;tc.height=Math.round(148*bmp.height/bmp.width);
    tc.getContext("2d").drawImage(bmp,0,0,tc.width,tc.height);thumb=tc.toDataURL("image/jpeg",0.7)}catch(e){}}
   photos.push({site_id:m.site_id,shot_type:m.shot_type,file:m.original_file||m.file,dims:m.resolution||"-",
-   taken:m.taken,gps:m.gps,device:m.device,verdict:m.verdict,reason:m.checks,detected:m.detected||"",hash:m.hash||"",thumb,
+   taken:m.taken,gps:m.gps,device:m.device,verdict:m.verdict,content:m.content||"",reason:m.checks,detected:m.detected||"",hash:m.hash||"",thumb,
    _file:data?new Blob([data]):null});
   let reg=DB.cx_quality.find(q=>normId(q.site_id)===normId(m.site_id)&&q.shot_type===m.shot_type);
   if(!reg){const s=siteById(m.site_id);reg={site_id:m.site_id,shot_type:m.shot_type,
@@ -995,8 +1042,10 @@ const TEMPLATES={
  "deliveries.csv":"delivery_id,site_id,material_id,qty,from_warehouse,status,ship_date,eta,need_by_date,pod,carrier\nDL-1,DAL-0001,RRU-8841,6,CRST Dallas,In Transit,2027-01-05,2027-01-07,2027-01-08,,Carrier A",
  "defects.csv":"case_id,site_id,case_type,material_id,serial,status,raised_date,target_close,owner,detail\nOBF-1,DAL-0001,OBF,RRU-8841,SN001,Open,2027-01-12,2027-01-19,Logistics Lead,Power-on failure",
  "risks.csv":"issue_id,site_id,workstream,description,severity,status,owner,due_date,mitigation\nRK-1,DAL-0001,CX,Permit pending,High,Open,CX Lead,2027-01-15,Escalate with Sr CM"};
-function downloadTemplates(){Object.keys(TEMPLATES).forEach((k,i)=>setTimeout(()=>download(k,TEMPLATES[k]),i*350));
- setNotice("Downloading 9 import templates. Fill from Site Tracker / TOR / VQA / BOM exports and re-import.")}
+function downloadTemplates(){try{const enc=new TextEncoder();
+ download("Import_Templates.zip",makeZipStore(Object.keys(TEMPLATES).map(k=>({name:k,data:enc.encode(TEMPLATES[k])}))),"application/zip");
+ setNotice("Import templates ready as one ZIP (9 CSVs). Fill from Site Tracker / TOR / VQA / BOM exports and re-import.");
+ }catch(e){setNotice("Template export failed: "+e.message,true)}}
 function exportWorkbook(){const escH=v=>esc(v);
  const section=(title,rows)=>{if(!rows.length)return `<h2>${escH(title)}</h2><p>No records</p>`;
   const h=Object.keys(rows[0]);return `<h2>${escH(title)}</h2><table><tr>${h.map(k=>`<th>${escH(k)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${h.map(k=>`<td>${escH(r[k])}</td>`).join("")}</tr>`).join("")}</table>`};
@@ -1125,7 +1174,7 @@ function saveSiteEntry(){const id=gv("e_site_id");if(!id){setNotice("Site ID is 
   need_by_date:gv("e_need_by")||s.need_by_date||"",latitude:gv("e_lat")||s.latitude||"",longitude:gv("e_lon")||s.longitude||""});
  touch(s);logAudit(isNew?"Site added":"Site updated",id+" ("+scopeOf(s)+")");save();render("Site Control Tower");
  setNotice("Saved site "+id+" — "+scopeOf(s)+".")}
-function saveMilestoneEntry(){const site=gv("m_site"),name=gv("m_name");
+function saveMilestoneEntry(){const site=gv("m_site"),name=gv("m_name");if(!site){setNotice("Add a site first, then update milestones.",true);return}
  let m=DB.milestones.find(x=>normId(x.site_id)===normId(site)&&x.milestone===name);
  if(!m){m={site_id:site,milestone:name};DB.milestones.push(m)}
  Object.assign(m,{scope:gv("m_scope"),planned_date:gv("m_planned")||m.planned_date||"",
@@ -1133,12 +1182,12 @@ function saveMilestoneEntry(){const site=gv("m_site"),name=gv("m_name");
   evidence:gv("m_evidence")||m.evidence||"",owner:currentUser||m.owner||""});
  touch(m);logAudit("Milestone updated",site+" · "+name+(m.actual_date?" · actual "+m.actual_date:""));
  save();render("Milestones & Forecast");setNotice("Milestone saved: "+site+" · "+name)}
-function savePunchEntry(){if(!gv("p_item")){setNotice("Punch item description is required.",true);return}
+function savePunchEntry(){if(!gv("p_site")){setNotice("Add a site first, then add punch items.",true);return}if(!gv("p_item")){setNotice("Punch item description is required.",true);return}
  const rec=touch({punch_id:"PN-"+(1000+DB.punch.length+1),site_id:gv("p_site"),item:gv("p_item"),
   severity:gv("p_sev"),status:"Open",owner:gv("p_owner"),raised_date:iso(today()),due_date:gv("p_due"),source:"Data entry"});
  DB.punch.push(rec);logAudit("Punch added",rec.site_id+" · "+rec.item);save();render("Risks, Punch & Actions");
  setNotice("Punch item added for "+rec.site_id)}
-function saveMaterialEntry(){const site=gv("t_site"),part=gv("t_part");
+function saveMaterialEntry(){const site=gv("t_site"),part=gv("t_part");if(!site){setNotice("Add a site first, then add material lines.",true);return}
  if(!part){setNotice("Part number is required.",true);return}
  let m=DB.materials.find(x=>normId(x.site_id)===normId(site)&&normId(x.material_id)===normId(part));
  if(!m){m={site_id:site,material_id:part};DB.materials.push(m)}
@@ -1148,7 +1197,7 @@ function saveMaterialEntry(){const site=gv("t_site"),part=gv("t_part");
   eta:gv("t_eta")||m.eta||"",warehouse:gv("t_wh")||m.warehouse||""});
  touch(m);logAudit("Material updated",site+" · "+part);save();render("Logistics: BOM & Material");
  setNotice("Material line saved: "+site+" · "+part)}
-function saveRiskEntry(){if(!gv("r_desc")){setNotice("Description is required.",true);return}
+function saveRiskEntry(){if(!gv("r_site")){setNotice("Add a site first, then add records.",true);return}if(!gv("r_desc")){setNotice("Description is required.",true);return}
  const kind=gv("r_kind");
  if(kind==="Risk / blocker"){const rec=touch({issue_id:"RK-"+(1000+DB.risks.length+1),site_id:gv("r_site"),
    workstream:"CX",description:gv("r_desc"),severity:gv("r_sev"),status:"Open",owner:gv("r_owner"),
@@ -1182,7 +1231,7 @@ ${table(workload(),[["owner","Owner"],["sites","Sites"],["red","Red-health sites
 <div class="panel"><h3>Recent updates</h3>
 ${table(audit.slice(0,30).map(a=>({when:String(a.at).slice(0,16).replace("T"," "),by:a.by,role:a.role,action:a.action,detail:a.detail})),
  [["when","When"],["by","By"],["role","Role"],["action","Action"],["detail","Detail"]])}</div>`}
-function saveIdentity(){currentUser=gv("u_name");currentRole=gv("u_role");
+function saveIdentity(){currentUser=gv("u_name");currentRole=gv("u_role");if(!currentUser){setNotice("Enter your name first.",true);return}
  localStorage.setItem("siteops_user",currentUser);localStorage.setItem("siteops_role",currentRole);
  logAudit("Identity set",currentUser+" · "+currentRole);render(active);
  setNotice("Identity saved: "+currentUser+" ("+currentRole+"). Use My sites to filter to your sites.")}
@@ -1213,7 +1262,7 @@ function render(view){active=view||active;buildTabs();
  "Risks, Punch & Actions":vRisks,"SLA / KPI & Invoice Gates":vSLA,"Deliverables & Reports":vDeliverables,"Automation & Data":vAutomation,"Data Entry":vEntry,"Team & Updates":vTeam,"Crew Photo Upload":vCrew};
  $("content").innerHTML=(DB.sites.length?"":`<div class="banner">No data loaded. Click <b>Load sample portfolio</b> to see the automation working, or import your CSV exports.</div>`)+(V[active]?V[active]():"");
  window.scrollTo(0,0)}
-$("files").addEventListener("change",e=>importFiles(Array.from(e.target.files)));
+$("files").addEventListener("change",e=>{const fs=Array.from(e.target.files);e.target.value="";importFiles(fs)});
 $("clock").textContent=new Date().toLocaleString([],{dateStyle:"medium",timeStyle:"short"});
 if(!restore()){loadSample()}else{render(active);setNotice("Restored your saved portfolio from this device. Import fresh exports to update.")}
 </script>
