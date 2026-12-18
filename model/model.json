@@ -1,0 +1,42 @@
+{
+  "name": "site-photo-yolo11n",
+  "architecture": "YOLO11n (Ultralytics, AGPL-3.0), fine-tuned locally on CPU",
+  "imgsz": 512,
+  "classes": [
+    "Antenna",
+    "RRU / radio",
+    "Mount / steelwork",
+    "Battery",
+    "Cabinet / shelter",
+    "Cable / fiber routing",
+    "Tower / structure",
+    "Power / rectifier"
+  ],
+  "confidenceThreshold": 0.35,
+  "training": {
+    "images": 1350,
+    "train": 1350,
+    "val": 425,
+    "sources": "ant-detector/antdet v2 (CC BY 4.0); merkutech-yulbl/cell-tower-detection v3 (MIT); eldisja/dji_tower_1080-i723k v1 (CC BY 4.0); gajodhar-pd7gr/telecom_drone_detection v3 (CC BY 4.0); Data Center Inventory Agent battery/cabinet/power classes (CC BY 4.0 public sets + user photos). See cv/DATASET.md.",
+    "epochs": 50,
+    "input": "512x512"
+  },
+  "metrics": {
+    "val": {
+      "map50": 0.6106,
+      "map50_95": 0.391,
+      "precision": 0.6664,
+      "recall": 0.6247,
+      "per_class_ap50": {
+        "Antenna": 0.8753,
+        "RRU / radio": 0.6211,
+        "Mount / steelwork": 0.456,
+        "Battery": 0.2325,
+        "Cabinet / shelter": 0.9725,
+        "Cable / fiber routing": 0.6463,
+        "Tower / structure": 0.9646,
+        "Power / rectifier": 0.1168
+      }
+    }
+  }
+}
