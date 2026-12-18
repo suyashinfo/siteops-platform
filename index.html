@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SiteOps — Wireless Site Management</title>
+<style>
+:root{--purple:#8315f9;--purple-dark:#6706ce;--purple-soft:#f3eafd;--ink:#14161f;--ink2:#3c4152;--mut:#6b7280;--line:#e5e7ef;--bg:#ffffff;--red:#d92d20;--amber:#b7791f;--green:#0f9d63;--radius:10px;--shadow:0 1px 2px rgba(16,18,40,.05),0 4px 16px rgba(16,18,40,.04)}
+*{box-sizing:border-box}body{margin:0;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:248px;flex:0 0 248px;background:linear-gradient(180deg,#f6f0ff,#ffffff 55%);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:11px;align-items:center;padding:2px 6px 20px;border-bottom:1px solid var(--line)}
+.brand-mark{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,var(--purple),var(--purple-dark));color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:0 4px 14px rgba(131,21,249,.45)}
+.brand-name{font-weight:700;font-size:15px;letter-spacing:-.01em}.brand-sub{font-size:11.5px;color:var(--mut)}
+.nav{padding:14px 0;flex:1}.nav-label{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9aa1b5;margin:16px 8px 8px}.nav-label:first-child{margin-top:0}
+.tab{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px;color:var(--ink2);background:none;border:1px solid transparent;font-weight:500;font-size:13.5px;cursor:pointer;font-family:inherit}
+.tab:hover{background:#ede4ff;color:var(--purple-dark)}.tab.active{background:#e9ddff;color:var(--purple-dark);border-color:#c9a7ff;font-weight:600}
+.sidebar-foot{border-top:1px solid var(--line);padding-top:14px;font-size:11.5px;color:var(--mut)}
+.content{flex:1;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:26px 36px 6px}
+.topbar h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}.subtitle{margin:4px 0 0;color:var(--mut);font-size:14px}
+.badge{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;color:var(--ink2);box-shadow:var(--shadow);margin-top:4px}
+.toolbar{padding:14px 36px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,.filebtn{background:var(--purple);color:#fff;border:0;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit}
+button:hover,.filebtn:hover{background:var(--purple-dark)}
+button.ghost,.filebtn.ghost{background:#fff;color:var(--purple-dark);border:1px solid #e2d4fb}
+button.ghost:hover{background:var(--purple-soft)}
+button.danger{background:#fff;color:var(--red);border:1px solid #f3c6c2}
+input,select,textarea{padding:8px 11px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:inherit;color:var(--ink);background:#fff}
+input:focus,select:focus{outline:2px solid #e2d4fb;border-color:var(--purple)}
+.wrap{padding:18px 36px 30px;max-width:1440px}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;cursor:pointer}
+.card:hover{border-color:#e2d4fb}
+.kpi{font-size:27px;font-weight:800;letter-spacing:-.02em}.kpi.red{color:#ff1744}.kpi.amber{color:#ff9100}.kpi.green{color:#00b248}
+.label{font-size:12px;color:var(--mut);margin-top:2px}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 22px;margin-top:14px}
+.grid2 .panel,.grid3 .panel{margin-top:0}
+.panel h3{margin:0 0 6px;font-size:16px;font-weight:700;letter-spacing:-.01em}.panel .hint{font-size:13px;color:var(--mut);margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{padding:8px;border-bottom:1px solid #eef0f5;text-align:left;vertical-align:top}
+th{background:#f3eafd;color:var(--ink2);font-weight:600;position:sticky;top:0;z-index:2}
+.scroll{max-height:520px;overflow:auto}
+.pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.good{background:#00c853;color:#fff}.warn{background:#ffab00;color:#3d2c00}.bad{background:#ff1744;color:#fff}
+.info{background:#7c4dff;color:#fff}.purp{background:#aa00ff;color:#fff}.grey{background:#78909c;color:#fff}
+.bar{height:8px;background:#eef0f5;border-radius:8px;overflow:hidden;min-width:70px}.bar div{height:100%;background:var(--purple)}
+.bar div.r{background:#ff1744}.bar div.a{background:#ff9100}.bar div.g{background:#00c853}
+.agent{border-left:3px solid var(--purple);background:#faf5ff;padding:9px 12px;margin:8px 0;border-radius:6px;font-size:12.5px}
+.agent.red{border-color:#ff1744;background:#fff0f3}.agent.amber{border-color:#ff9100;background:#fff6e8}
+.notice{margin-left:auto;font-size:12px;padding:7px 10px;border-radius:8px;background:#e8fff1;color:#00692e;max-width:520px}.notice.err{background:#fdecea;color:#9b1c1c}
+.banner{background:#fdf8ec;border:1px solid #f0dfba;color:#6b4e00;padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:13px}
+.banner.blue{background:#f6f0ff;border-color:#d9c2fb;color:var(--ink2)}
+a.site{color:var(--purple-dark);font-weight:600;cursor:pointer;text-decoration:none}a.site:hover{text-decoration:underline}
+.modalback{display:none;position:fixed;inset:0;background:rgba(20,22,31,.5);z-index:999;align-items:center;justify-content:center;padding:18px}
+.modalback.show{display:flex}.modal{background:#fff;border-radius:14px;width:min(900px,97vw);max-height:90vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.modalhead{background:#fff;border-bottom:1px solid var(--line);padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+.modalhead h3{margin:0;font-size:16px}.modalbody{padding:20px}
+.detailgrid{display:grid;grid-template-columns:190px 1fr;gap:7px 14px;font-size:13px}.detailgrid b{color:var(--ink2)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.small{font-size:12px;color:var(--mut)}
+.gantt{position:relative;height:16px;background:#eef0f5;border-radius:4px;min-width:180px}.gantt i{position:absolute;top:3px;height:10px;border-radius:3px;background:var(--purple)}
+.gantt i.late{background:#ff1744}.gantt i.done{background:#00c853}.gantt b{position:absolute;top:0;width:2px;height:16px;background:var(--ink)}
+.thumb{width:74px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+@media(max-width:1150px){.cards{grid-template-columns:repeat(3,1fr)}.grid2,.grid3{grid-template-columns:1fr}
+ .sidebar{width:200px;flex-basis:200px}.topbar,.toolbar,.wrap{padding-left:20px;padding-right:20px}}
+@media(max-width:760px){.shell{flex-direction:column}.sidebar{width:100%;flex:none;height:auto;position:static}.nav{display:flex;flex-wrap:wrap;gap:4px}.tab{width:auto}.nav-label{width:100%}}
+@media print{.sidebar,.toolbar,.noprint{display:none!important}body{background:#fff}.wrap{padding:0}.panel{box-shadow:none}}
+</style></head><body>
+<div class="shell">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-mark">S</div><div><div class="brand-name">SiteOps</div><div class="brand-sub">Wireless Site Management</div></div></div>
+ <nav class="nav" id="tabs"></nav>
+ <div class="sidebar-foot" id="userFoot">Construction Support<br>Logistics Management</div>
+</aside>
+<div class="content">
+<div class="topbar"><div><h1 id="pageTitle">Executive Dashboard</h1><p class="subtitle" id="pageSub">Portfolio status across both scopes.</p></div>
+<span class="badge" id="clock"></span></div>
+<div class="toolbar">
+<label class="filebtn">Import Excel / CSV<input id="files" type="file" multiple accept=".xlsx,.xls,.csv,.tsv,.json,.zip" style="display:none"></label>
+<button class="ghost" onclick="loadSample()">Sample data</button>
+<button class="ghost" onclick="downloadTemplates()">Import templates</button>
+<button onclick="exportWorkbook()">Export workbook</button>
+<button class="ghost" onclick="exportJSON()">Backup</button>
+<button class="danger" onclick="clearAll()">Clear data</button>
+<span class="notice" id="notice">Sample portfolio loaded. Import Site Tracker, TOR, VQA or BOM exports to replace it.</span>
+</div>
+<main class="wrap" id="content"></main>
+</div>
+</div>
+<div class="modalback" id="modal"><div class="modal"><div class="modalhead"><h3 id="modalTitle">Site</h3><button class="ghost" onclick="closeModal()">Close</button></div><div class="modalbody" id="modalBody"></div></div></div>
+<script>
+"use strict";
+/* ============ utilities ============ */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const iso=d=>d?new Date(d).toISOString().slice(0,10):"";
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dOff=n=>iso(addD(today(),n));
+const parseD=s=>{if(!s)return null;const d=new Date(String(s).slice(0,10)+"T00:00:00");return isNaN(d)?null:d};
+const daysTo=s=>{const d=parseD(s);return d==null?null:Math.round((d-today())/864e5)};
+const busDays=(a,b)=>{let s=parseD(a),e=parseD(b);if(!s||!e)return null;let n=0,dir=e>=s?1:-1,x=new Date(s);while(dir>0?x<e:x>e){x.setDate(x.getDate()+dir);if(x.getDay()>0&&x.getDay()<6)n+=dir}return n};
+const num=v=>{const n=parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,""));return isNaN(n)?0:n};
+const yes=v=>/^(y|yes|true|1|done|complete|approved|received|available)$/i.test(String(v||"").trim());
+const normId=s=>String(s||"").trim().toUpperCase().replace(/[\s\-_]/g,"");
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+function pill(s){s=String(s||"-");const c=/block|overdue|short|reject|critical|fail|missing|escalat|lost/i.test(s)?"bad":/risk|transit|open|planned|progress|medium|pending|review|partial|warn/i.test(s)?"warn":/both/i.test(s)?"both":/logistics only/i.test(s)?"purp":/cx only/i.test(s)?"info":"good";return `<span class="pill ${c==="both"?"good":c}">${esc(s)}</span>`}
+function bar(p){const c=p>=90?"g":p>=60?"a":"r";return `<div style="display:flex;gap:6px;align-items:center"><div class="bar" style="flex:1"><div class="${c}" style="width:${Math.min(100,p)}%"></div></div><b>${p}%</b></div>`}
+function table(rows,cols){if(!rows.length)return `<p class="small">No records. Import data or load the sample portfolio.</p>`;
+ return `<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[2]?c[2](r):esc(r[c[0]]||"-")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+const siteLink=r=>`<a class="site" onclick="siteDetail('${esc(r.site_id)}')">${esc(r.site_id)}</a>`;
+function setNotice(t,bad){const n=$("notice");n.textContent=t;n.className="notice"+(bad?" err":"")}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type:type||"text/csv"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function toCSV(rows){if(!rows.length)return "";const h=Object.keys(rows[0]);const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;return [h.join(",")].concat(rows.map(r=>h.map(k=>q(r[k])).join(","))).join("\n")}
+
+/* ============ data model ============ */
+const TABLES=["sites","milestones","cx_quality","punch","materials","inventory","deliveries","defects","risks"];
+let DB={}; TABLES.forEach(t=>DB[t]=[]);
+let photos=[]; // on-device photo QA results (not persisted as images)
+let active="Executive Dashboard", scopeFilter="All", searchQ="", myOnly=false;
+let currentUser=localStorage.getItem("siteops_user")||"", currentRole=localStorage.getItem("siteops_role")||"Project Manager";
+let audit=[]; try{audit=JSON.parse(localStorage.getItem("siteops_audit")||"[]")}catch(e){}
+function touch(r){r._updated_at=new Date().toISOString();r._updated_by=currentUser||currentRole;return r}
+function logAudit(action,detail){audit.unshift({at:new Date().toISOString(),by:currentUser||currentRole,role:currentRole,action,detail});audit=audit.slice(0,300);try{localStorage.setItem("siteops_audit",JSON.stringify(audit))}catch(e){}}
+const SITE_TYPES=["Macro Carrier Add","New Site Build","Outdoor Small Cell","Inbuilding DAS"];
+/* Required COP photo matrix per site type — edit counts to customer/market standard.
+   Automation checks completeness against this; engineers judge content quality. */
+const PHOTO_MATRIX={
+ "Macro Carrier Add":{"Antenna & mount":6,"Radio units":6,"Baseband / cabinet":4,"Cabling & grounding":6,"Power":3,"Site overview":4,"Serial labels":6,"As-built / redline":2},
+ "New Site Build":{"Foundation & civil":8,"Tower / structure":8,"Antenna & mount":6,"Radio units":6,"Baseband / cabinet":4,"Cabling & grounding":8,"Power & fiber":6,"Site overview":6,"Serial labels":6,"As-built / redline":3},
+ "Outdoor Small Cell":{"Pole / mount":4,"Radio unit":3,"Power & fiber":4,"Cabling & grounding":4,"Site overview":3,"Serial labels":2,"As-built / redline":1},
+ "Inbuilding DAS":{"Headend":5,"Antenna points":10,"Cabling & pathways":8,"Power":3,"Labelling":6,"Serial labels":6,"As-built / redline":3}};
+const READINESS_DOCS=[["cd","Construction Drawings (CD)",1],["rfds","RFDS",1],["sa_ma","Structural / Mount Analysis",1],["bom_doc","BOM / material list",1],["rigging","Rigging plan",0],["permit","Permit / approval",1],["access","Site access confirmed",1],["crew_certs","Crew certifications",1],["build_plan","Build plan & sequence",1],["cop_template","COP template assigned",0]];
+const CX_MILESTONES=["Readiness Review","CX Start","First-Day VSS","Construction Complete","Final-Day VSS","COP Submitted","Customer Acceptance","Site Closure"];
+const LOG_MILESTONES=["BOM Ready","Material in Market","Hardware Call-Off","Delivery Readiness","Material Delivered to Site","Surplus Returned / Closed"];
+function scopeOf(s){const cx=yes(s.cx_in_scope),lg=yes(s.logistics_in_scope);return cx&&lg?"Both scopes":cx?"CX only":lg?"Logistics only":"Unassigned"}
+function siteById(id){return DB.sites.find(s=>normId(s.site_id)===normId(id))}
+function save(){try{localStorage.setItem("siteops_db_v1",JSON.stringify(DB))}catch(e){}}
+function restore(){try{const s=localStorage.getItem("siteops_db_v1");if(s){const d=JSON.parse(s);TABLES.forEach(t=>DB[t]=d[t]||[]);return DB.sites.length>0}}catch(e){}return false}
+
+/* ============ sample portfolio (dates relative to today so SLA logic is live) ============ */
+function loadSample(){
+ const S=(id,name,mkt,type,cx,lg,st,extra)=>Object.assign({site_id:id,site_name:name,market:mkt,customer:"Carrier",site_type:type,cx_in_scope:cx,logistics_in_scope:lg,status:st,cx_owner:"CX Lead",logistics_owner:"Logistics Lead",build_supplier:"Build SP"},extra||{});
+ const docs=(...missing)=>{const o={};READINESS_DOCS.forEach(d=>o[d[0]]=missing.includes(d[0])?"No":"Yes");return o};
+ DB.sites=[
+  S("DAL-1042","Irving Macro","Dallas","Macro Carrier Add","Yes","Yes","In Progress",Object.assign(docs(),{cx_start_forecast:dOff(-6),cx_start_actual:dOff(-6),cx_complete_forecast:dOff(3),need_by_date:dOff(-7),cop_status:"In preparation",customer_acceptance:"Pending",permit_no:"P-881"})),
+  S("DAL-1077","Plano New Build","Dallas","New Site Build","Yes","Yes","At Risk",Object.assign(docs("permit","rigging"),{cx_start_forecast:dOff(5),cx_complete_forecast:dOff(40),need_by_date:dOff(2),cop_status:"Not started",customer_acceptance:"Pending"})),
+  S("HOU-2210","Houston Small Cell","Houston","Outdoor Small Cell","Yes","No","In Progress",Object.assign(docs(),{cx_start_forecast:dOff(-3),cx_start_actual:dOff(-3),cx_complete_forecast:dOff(1),cop_status:"In preparation",customer_acceptance:"Pending"})),
+  S("AUS-3305","Austin DAS Venue","Austin","Inbuilding DAS","Yes","Yes","Blocked",Object.assign(docs("access"),{cx_start_forecast:dOff(-10),cx_start_actual:dOff(-9),cx_complete_forecast:dOff(-1),need_by_date:dOff(-12),cop_status:"Correction required",customer_acceptance:"Rejected"})),
+  S("DAL-1091","Garland Carrier Add","Dallas","Macro Carrier Add","No","Yes","In Progress",{need_by_date:dOff(4),cx_start_forecast:dOff(9),cx_complete_forecast:dOff(16)}),
+  S("FTW-1180","Fort Worth Macro","Fort Worth","Macro Carrier Add","Yes","Yes","Complete",Object.assign(docs(),{cx_start_forecast:dOff(-30),cx_start_actual:dOff(-30),cx_complete_forecast:dOff(-12),cx_complete_actual:dOff(-12),need_by_date:dOff(-32),cop_status:"Submitted",cop_submitted_date:dOff(-4),customer_acceptance:"Pending"})),
+  S("DAL-1120","McKinney New Build","Dallas","New Site Build","Yes","No","Planned",Object.assign(docs("sa_ma","permit","build_plan"),{cx_start_forecast:dOff(14),cx_complete_forecast:dOff(60),cop_status:"Not started",customer_acceptance:"Pending"})),
+  S("HOU-2255","Katy Small Cell","Houston","Outdoor Small Cell","No","Yes","At Risk",{need_by_date:dOff(-2),cx_start_forecast:dOff(1),cx_complete_forecast:dOff(6)}),
+  S("AUS-3319","Round Rock Macro","Austin","Macro Carrier Add","Yes","Yes","Complete",Object.assign(docs(),{cx_start_forecast:dOff(-45),cx_start_actual:dOff(-44),cx_complete_forecast:dOff(-20),cx_complete_actual:dOff(-19),need_by_date:dOff(-47),cop_status:"Accepted",cop_submitted_date:dOff(-15),customer_acceptance:"Accepted"})),
+  S("DAL-1156","Allen DAS Office","Dallas","Inbuilding DAS","Yes","Yes","In Progress",Object.assign(docs("cop_template"),{cx_start_forecast:dOff(2),cx_complete_forecast:dOff(21),need_by_date:dOff(0),cop_status:"Not started",customer_acceptance:"Pending"}))];
+ const COORDS={"DAL-1042":[32.814,-96.948],"DAL-1077":[33.019,-96.698],"HOU-2210":[29.760,-95.369],"AUS-3305":[30.267,-97.743],"DAL-1091":[32.912,-96.630],"FTW-1180":[32.755,-97.330],"DAL-1120":[33.198,-96.615],"HOU-2255":[29.785,-95.824],"AUS-3319":[30.508,-97.678],"DAL-1156":[33.103,-96.670]};
+ DB.sites.forEach((x,i)=>{x.cx_owner="Engineer "+(i%5+1);x.logistics_owner="Logistics "+(i%2+1);if(COORDS[x.site_id]){x.latitude=COORDS[x.site_id][0];x.longitude=COORDS[x.site_id][1]}});
+ const M=(site,scope,name,plan,fc,act,ev)=>({site_id:site,scope,milestone:name,planned_date:plan,forecast_date:fc,actual_date:act||"",evidence:ev||"",owner:scope==="CX"?"CX Lead":"Logistics Lead",system_ref:""});
+ DB.milestones=[
+  M("DAL-1042","CX","Readiness Review",dOff(-8),dOff(-8),dOff(-8),"Readiness record"),M("DAL-1042","CX","CX Start",dOff(-6),dOff(-6),dOff(-6),"Crew onsite photo"),M("DAL-1042","CX","First-Day VSS",dOff(-6),dOff(-6),dOff(-6),"VSS record"),M("DAL-1042","CX","Construction Complete",dOff(3),dOff(4),"",""),M("DAL-1042","CX","Final-Day VSS",dOff(3),dOff(4),"",""),M("DAL-1042","CX","COP Submitted",dOff(8),dOff(9),"",""),
+  M("DAL-1042","Logistics","BOM Ready",dOff(-14),dOff(-14),dOff(-14),"BOM dashboard"),M("DAL-1042","Logistics","Material in Market",dOff(-10),dOff(-10),dOff(-9),"Warehouse receipt"),M("DAL-1042","Logistics","Hardware Call-Off",dOff(-8),dOff(-8),dOff(-8),"Call-off ref"),M("DAL-1042","Logistics","Material Delivered to Site",dOff(-7),dOff(-7),dOff(-7),"POD signed"),
+  M("DAL-1077","CX","Readiness Review",dOff(1),dOff(3),"",""),M("DAL-1077","CX","CX Start",dOff(5),dOff(9),"",""),
+  M("DAL-1077","Logistics","BOM Ready",dOff(-2),dOff(-2),dOff(-2),"BOM dashboard"),M("DAL-1077","Logistics","Material in Market",dOff(0),dOff(4),"",""),M("DAL-1077","Logistics","Hardware Call-Off",dOff(1),dOff(5),"",""),M("DAL-1077","Logistics","Material Delivered to Site",dOff(2),dOff(7),"",""),
+  M("AUS-3305","CX","CX Start",dOff(-10),dOff(-10),dOff(-9),"Crew onsite"),M("AUS-3305","CX","Construction Complete",dOff(-1),dOff(6),"",""),M("AUS-3305","CX","COP Submitted",dOff(4),dOff(11),"",""),
+  M("AUS-3305","Logistics","Material Delivered to Site",dOff(-12),dOff(-12),dOff(-11),"POD signed"),
+  M("FTW-1180","CX","Construction Complete",dOff(-12),dOff(-12),dOff(-12),"Final VSS"),M("FTW-1180","CX","Final-Day VSS",dOff(-12),dOff(-12),dOff(-12),"VSS record"),M("FTW-1180","CX","COP Submitted",dOff(-5),dOff(-4),dOff(-4),"TOR ref"),M("FTW-1180","CX","Customer Acceptance",dOff(6),dOff(6),"",""),
+  M("FTW-1180","Logistics","Material Delivered to Site",dOff(-32),dOff(-32),dOff(-31),"POD"),M("FTW-1180","Logistics","Surplus Returned / Closed",dOff(-5),dOff(2),"",""),
+  M("HOU-2255","Logistics","Material in Market",dOff(-5),dOff(-1),"",""),M("HOU-2255","Logistics","Material Delivered to Site",dOff(-2),dOff(3),"",""),
+  M("DAL-1091","Logistics","BOM Ready",dOff(-1),dOff(-1),dOff(-1),"BOM dashboard"),M("DAL-1091","Logistics","Hardware Call-Off",dOff(2),dOff(2),"",""),M("DAL-1091","Logistics","Material Delivered to Site",dOff(4),dOff(4),"",""),
+  M("DAL-1156","CX","Readiness Review",dOff(0),dOff(0),"",""),M("DAL-1156","CX","CX Start",dOff(2),dOff(2),"",""),
+  M("DAL-1156","Logistics","Material Delivered to Site",dOff(0),dOff(1),"",""),
+  M("AUS-3319","CX","COP Submitted",dOff(-15),dOff(-15),dOff(-15),"TOR ref"),M("AUS-3319","CX","Customer Acceptance",dOff(-8),dOff(-8),dOff(-7),"Acceptance mail"),M("AUS-3319","CX","Site Closure",dOff(-5),dOff(-5),dOff(-5),"Closure record"),
+  M("AUS-3319","Logistics","Surplus Returned / Closed",dOff(-10),dOff(-10),dOff(-9),"Return POD")];
+ const Q=(site,shot,req,recv,appr)=>({site_id:site,shot_type:shot,required:req,received:recv,approved:appr,last_review_date:dOff(-1),reviewer:"CX Engineer"});
+ DB.cx_quality=[Q("DAL-1042","Antenna & mount",6,6,5),Q("DAL-1042","Radio units",6,6,6),Q("DAL-1042","Cabling & grounding",6,4,3),Q("DAL-1042","Serial labels",6,6,4),Q("DAL-1042","Site overview",4,4,4),
+  Q("AUS-3305","Headend",5,5,3),Q("AUS-3305","Antenna points",10,8,5),Q("AUS-3305","Labelling",6,6,2),Q("AUS-3305","Serial labels",6,4,2),
+  Q("FTW-1180","Antenna & mount",6,6,6),Q("FTW-1180","Radio units",6,6,6),Q("FTW-1180","Cabling & grounding",6,6,6),Q("FTW-1180","Serial labels",6,6,6),Q("FTW-1180","Site overview",4,4,4),
+  Q("HOU-2210","Pole / mount",4,4,4),Q("HOU-2210","Radio unit",3,3,2),Q("HOU-2210","Power & fiber",4,2,1)];
+ DB.punch=[
+  {punch_id:"PN-101",site_id:"DAL-1042",item:"Grounding lug torque photo missing",severity:"Major",status:"Open",owner:"Build SP",raised_date:dOff(-2),due_date:dOff(1),source:"Photo review"},
+  {punch_id:"PN-102",site_id:"AUS-3305",item:"DAS antenna labelling does not match CD",severity:"Critical",status:"Open",owner:"Build SP",raised_date:dOff(-6),due_date:dOff(-2),source:"Final VSS"},
+  {punch_id:"PN-103",site_id:"AUS-3305",item:"Serial label photos unreadable (2)",severity:"Major",status:"Correction submitted",owner:"CX Engineer",raised_date:dOff(-4),due_date:dOff(0),source:"COP review"},
+  {punch_id:"PN-104",site_id:"HOU-2210",item:"Fiber bend radius photo required",severity:"Minor",status:"Open",owner:"Build SP",raised_date:dOff(-1),due_date:dOff(2),source:"VSS"}];
+ const MAT=(site,part,desc,req,alloc,transit,deliv,need,eta,wh,age)=>({site_id:site,material_id:part,description:desc,required_qty:req,allocated_qty:alloc,in_transit_qty:transit,delivered_qty:deliv,need_by_date:need,eta:eta,warehouse:wh,aging_days:age,sales_order:"SO-"+part.slice(-4),tracking_id:transit?"TRK-"+part.slice(-4):""});
+ DB.materials=[
+  MAT("DAL-1042","RRU-8841","Remote Radio Unit 2.5GHz",6,0,0,6,dOff(-7),dOff(-7),"CRST Dallas",12),
+  MAT("DAL-1042","ANT-5520","Panel Antenna",3,0,0,3,dOff(-7),dOff(-7),"CRST Dallas",9),
+  MAT("DAL-1042","CBL-JMP-10","Jumper Cable 10m",12,2,0,10,dOff(-7),dOff(1),"CRST Dallas",20),
+  MAT("DAL-1077","RRU-8841","Remote Radio Unit 2.5GHz",9,4,0,0,dOff(2),dOff(7),"CRST Dallas",45),
+  MAT("DAL-1077","BB-6630","Baseband Unit",2,2,0,0,dOff(2),dOff(3),"CRST Dallas",30),
+  MAT("DAL-1077","ANT-5520","Panel Antenna",6,0,3,0,dOff(2),dOff(6),"Distributor",60),
+  MAT("DAL-1077","PWR-CAB-01","Power Cabinet",1,0,0,0,dOff(2),"","CRST Dallas",0),
+  MAT("DAL-1091","RRU-8841","Remote Radio Unit 2.5GHz",6,6,0,0,dOff(4),dOff(3),"CRST Dallas",18),
+  MAT("DAL-1091","ANT-5520","Panel Antenna",3,3,0,0,dOff(4),dOff(3),"CRST Dallas",15),
+  MAT("HOU-2255","SC-RAD-01","Small Cell Radio",2,0,1,0,dOff(-2),dOff(3),"CRST Houston",75),
+  MAT("HOU-2255","ANT-OMNI-02","Omni Antenna",2,2,0,0,dOff(-2),dOff(1),"CRST Houston",40),
+  MAT("DAL-1156","DAS-HUB-01","DAS Hub",1,1,0,0,dOff(0),dOff(1),"CRST Dallas",22),
+  MAT("DAL-1156","DAS-ANT-05","DAS Antenna Point",18,10,8,0,dOff(0),dOff(2),"CRST Dallas",35),
+  MAT("FTW-1180","RRU-8841","Remote Radio Unit 2.5GHz",6,0,0,6,dOff(-32),dOff(-31),"CRST Dallas",5),
+  MAT("AUS-3305","DAS-ANT-05","DAS Antenna Point",24,0,0,24,dOff(-12),dOff(-11),"CRST Austin",8)];
+ DB.inventory=[
+  {material_id:"RRU-8841",description:"Remote Radio Unit 2.5GHz",warehouse:"CRST Dallas",market:"Dallas",qty_available:5,aging_days:132,owner:"Customer",condition:"Good",surplus:"Yes"},
+  {material_id:"ANT-5520",description:"Panel Antenna",warehouse:"CRST Fort Worth",market:"Fort Worth",qty_available:4,aging_days:96,owner:"Customer",condition:"Good",surplus:"Yes"},
+  {material_id:"PWR-CAB-01",description:"Power Cabinet",warehouse:"CRST Houston",market:"Houston",qty_available:1,aging_days:210,owner:"Customer",condition:"Good",surplus:"Yes"},
+  {material_id:"CBL-JMP-10",description:"Jumper Cable 10m",warehouse:"CRST Dallas",market:"Dallas",qty_available:20,aging_days:64,owner:"Ericsson",condition:"Good",surplus:"No"},
+  {material_id:"SC-RAD-01",description:"Small Cell Radio",warehouse:"CRST Dallas",market:"Dallas",qty_available:1,aging_days:88,owner:"Customer",condition:"Good",surplus:"Yes"},
+  {material_id:"BB-6630",description:"Baseband Unit",warehouse:"CRST Dallas",market:"Dallas",qty_available:2,aging_days:41,owner:"Ericsson",condition:"Good",surplus:"No"},
+  {material_id:"ANT-OMNI-02",description:"Omni Antenna",warehouse:"CRST Houston",market:"Houston",qty_available:6,aging_days:190,owner:"Customer",condition:"Damaged",surplus:"Yes"}];
+ DB.deliveries=[
+  {delivery_id:"DL-501",site_id:"DAL-1077",material_id:"ANT-5520",qty:3,from_warehouse:"Distributor",status:"In Transit",ship_date:dOff(-1),eta:dOff(6),need_by_date:dOff(2),pod:"",carrier:"Carrier A"},
+  {delivery_id:"DL-502",site_id:"HOU-2255",material_id:"SC-RAD-01",qty:1,from_warehouse:"CRST Houston",status:"In Transit",ship_date:dOff(-3),eta:dOff(3),need_by_date:dOff(-2),pod:"",carrier:"Carrier B"},
+  {delivery_id:"DL-503",site_id:"DAL-1156",material_id:"DAS-ANT-05",qty:8,from_warehouse:"CRST Dallas",status:"Scheduled pickup",ship_date:"",eta:dOff(2),need_by_date:dOff(0),pod:"",carrier:"GC pickup"},
+  {delivery_id:"DL-504",site_id:"DAL-1042",material_id:"RRU-8841",qty:6,from_warehouse:"CRST Dallas",status:"Delivered",ship_date:dOff(-8),eta:dOff(-7),need_by_date:dOff(-7),pod:"Signed",carrier:"Carrier A"}];
+ DB.defects=[
+  {case_id:"OBF-201",site_id:"DAL-1042",case_type:"OBF",material_id:"RRU-8841",serial:"SN8841007",status:"Open",raised_date:dOff(-3),target_close:dOff(4),owner:"Logistics Lead",detail:"Unit fails power-on, Toe Tag raised"},
+  {case_id:"RMA-202",site_id:"AUS-3305",case_type:"RMA / EPL",material_id:"DAS-ANT-05",serial:"SNANT5521",status:"Awaiting ERF",raised_date:dOff(-9),target_close:dOff(-1),owner:"Logistics Lead",detail:"EPL replacement requested"},
+  {case_id:"LOST-203",site_id:"HOU-2255",case_type:"Lost material",material_id:"SC-RAD-01",serial:"SNSC0119",status:"Research",raised_date:dOff(-5),target_close:dOff(2),owner:"Logistics Lead",detail:"Warehouse shows shipped, site has no POD"}];
+ DB.risks=[
+  {issue_id:"RK-301",site_id:"DAL-1077",workstream:"CX",description:"Permit not approved, CX Start forecast slipped 4 days",severity:"High",status:"Open",owner:"CX Lead",due_date:dOff(3),mitigation:"Escalate with Sr CM, resequence civil works"},
+  {issue_id:"RK-302",site_id:"AUS-3305",workstream:"CX",description:"Customer rejected COP, labelling mismatch",severity:"Critical",status:"Escalated",owner:"CX Lead",due_date:dOff(1),mitigation:"Correction plan within 1 business day per SLA"},
+  {issue_id:"RK-303",site_id:"HOU-2255",workstream:"Logistics",description:"Small cell radio lost in transit research",severity:"High",status:"Open",owner:"Logistics Lead",due_date:dOff(2),mitigation:"Carrier trace + reallocation candidate identified"}];
+ photos=[];save();render(active);
+ setNotice("Sample portfolio loaded: 10 sites (Both / CX-only / Logistics-only). Import real exports to replace it.");
+}
+function clearAll(){if(!confirm("Clear all platform data? Export a JSON backup first if needed."))return;TABLES.forEach(t=>DB[t]=[]);photos=[];save();render(active);setNotice("Cleared. Import CSV files or load the sample portfolio.")}
+
+/* ============ import: CSV with header auto-mapping (Site Tracker / TOR / VQA / BOM / inventory exports) ============ */
+function parseCSV(t){const a=[];let row=[],q=false,v="";for(let i=0;i<t.length;i++){const c=t[i],n=t[i+1];
+ if(c==='"'&&q&&n==='"'){v+='"';i++}else if(c==='"')q=!q;else if(c===","&&!q){row.push(v);v=""}
+ else if((c==="\n"||c==="\r")&&!q){if(c==="\r"&&n==="\n")i++;row.push(v);v="";if(row.some(x=>x!==""))a.push(row);row=[]}else v+=c}
+ if(v||row.length){row.push(v);if(row.some(x=>x!==""))a.push(row)}
+ const h=(a.shift()||[]).map(x=>x.trim());return a.map(r=>{const o={};h.forEach((k,i)=>o[k]=(r[i]||"").trim());return o})}
+const ALIASES={siteid:"site_id",site:"site_id",site_code:"site_id",sitename:"site_name",market_name:"market",type:"site_type",site_configuration:"site_type",
+ cxscope:"cx_in_scope",cx_in_scope:"cx_in_scope",logisticsscope:"logistics_in_scope",logistics_in_scope:"logistics_in_scope",
+ cxstartforecast:"cx_start_forecast",cx_start:"cx_start_forecast",construction_start_forecast:"cx_start_forecast",cxstartactual:"cx_start_actual",
+ cxcompleteforecast:"cx_complete_forecast",cx_complete:"cx_complete_forecast",construction_complete_forecast:"cx_complete_forecast",cxcompleteactual:"cx_complete_actual",
+ needby:"need_by_date",need_by:"need_by_date",nbd:"need_by_date",planned:"planned_date",forecast:"forecast_date",actual:"actual_date",
+ part:"material_id",part_number:"material_id",item:"material_id",material:"material_id",required:"required_qty",qty_required:"required_qty",
+ allocated:"allocated_qty",in_transit:"in_transit_qty",delivered:"delivered_qty",qty_available:"qty_available",available_qty:"qty_available",
+ aging:"aging_days",age_days:"aging_days",description:"description",desc:"description"};
+function mapRow(r){const o={};Object.keys(r).forEach(k=>{let key=k.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+ key=ALIASES[key]||ALIASES[key.replace(/_/g,"")]||key;o[key]=r[k]});return o}
+function tableFor(name,rows){const n=name.toLowerCase();
+ if(/milestone/.test(n))return"milestones";if(/punch/.test(n))return"punch";if(/photo|cx_quality|quality|cop/.test(n))return"cx_quality";
+ if(/invent|surplus|asset|zzcust|vhe|vast/.test(n))return"inventory";if(/deliver|shipment|pod|pickup/.test(n))return"deliveries";
+ if(/obf|rma|epl|defect|lost|toe/.test(n))return"defects";if(/risk|issue|blocker/.test(n))return"risks";
+ if(/material|bom|order|calloff|call_off/.test(n))return"materials";if(/site/.test(n))return"sites";
+ const h=Object.keys(rows[0]||{}).join(" ").toLowerCase();
+ if(/milestone/.test(h))return"milestones";if(/required_qty|need_by/.test(h))return"materials";if(/qty_available/.test(h))return"inventory";
+ if(/shot_type/.test(h))return"cx_quality";return"sites"}
+
+/* Native .xlsx reader (no library, no licence): unzip + sheet XML parse, multi-sheet, Excel-date aware */
+const xmlUnesc=t=>String(t||"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)).replace(/&amp;/g,"&");
+async function unzipEntries(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let eocd=-1;
+ for(let i=buf.byteLength-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw new Error("not a valid .xlsx (zip) file");
+ const count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);const out={};
+ for(let n=0;n<count;n++){if(dv.getUint32(off,true)!==0x02014b50)break;
+  const method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),
+        nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true),
+        lho=dv.getUint32(off+42,true);
+  const name=new TextDecoder().decode(u8.slice(off+46,off+46+nlen));
+  const lnlen=dv.getUint16(lho+26,true),lelen=dv.getUint16(lho+28,true),start=lho+30+lnlen+lelen;
+  const comp=u8.slice(start,start+csize);let data;
+  if(method===0)data=comp;
+  else{const stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+       data=new Uint8Array(await new Response(stream).arrayBuffer())}
+  out[name]=new TextDecoder().decode(data);off+=46+nlen+elen+clen}
+ return out}
+function colIdx(ref){const m=/^([A-Z]+)/.exec(ref||"");if(!m)return 0;let n=0;for(const c of m[1])n=n*26+(c.charCodeAt(0)-64);return n-1}
+async function parseXLSX(buf){const files=await unzipEntries(buf);
+ const shared=[];const ss=files["xl/sharedStrings.xml"]||"";
+ (ss.match(/<si>[\s\S]*?<\/si>/g)||[]).forEach(si=>{shared.push(xmlUnesc((si.match(/<t[^>]*>([\s\S]*?)<\/t>/g)||[])
+   .map(t=>t.replace(/<[^>]+>/g,"")).join("")))});
+ const wb=files["xl/workbook.xml"]||"",rels=files["xl/_rels/workbook.xml.rels"]||"";
+ const relMap={};(rels.match(/<Relationship[^>]*>/g)||[]).forEach(r=>{
+   const id=/Id="([^"]+)"/.exec(r),tg=/Target="([^"]+)"/.exec(r);if(id&&tg)relMap[id[1]]=tg[1]});
+ const sheets=[];(wb.match(/<sheet\s[^>]*>/g)||[]).forEach(sh=>{
+   const nm=/name="([^"]+)"/.exec(sh),rid=/r:id="([^"]+)"/.exec(sh);
+   let target=(rid?relMap[rid[1]]:"").replace(/^\//,"");if(target&&!target.startsWith("xl/"))target="xl/"+target;
+   sheets.push({name:nm?xmlUnesc(nm[1]):"Sheet",xml:files[target]||""})});
+ if(!sheets.length&&files["xl/worksheets/sheet1.xml"])sheets.push({name:"Sheet1",xml:files["xl/worksheets/sheet1.xml"]});
+ return sheets.map(sh=>{const grid=[];
+  (sh.xml.match(/<row[^>]*>[\s\S]*?<\/row>/g)||[]).forEach(rowXml=>{const cells=[];
+   (rowXml.match(/<c[^>]*(?:\/>|>[\s\S]*?<\/c>)/g)||[]).forEach(c=>{
+    const ref=/r="([A-Z]+\d+)"/.exec(c),t=/t="([^"]+)"/.exec(c),v=/<v>([\s\S]*?)<\/v>/.exec(c);
+    let val="";if(t&&t[1]==="inlineStr"){val=xmlUnesc((c.match(/<t[^>]*>([\s\S]*?)<\/t>/g)||[]).map(x=>x.replace(/<[^>]+>/g,"")).join(""))}
+    else if(v){val=t&&t[1]==="s"?shared[+v[1]]||"":xmlUnesc(v[1])}
+    cells[ref?colIdx(ref[1]):cells.length]=String(val).trim()});
+   if(cells.some(x=>x))grid.push(cells)});
+  /* header = best row in first 10 (most filled, 'site' header boosted) — skips title/banner rows */
+  let hi=0,best=-1;grid.slice(0,10).forEach((r,i)=>{let score=r.filter(x=>x).length+(r.join(" ").toLowerCase().includes("site")?5:0);
+   if(score>best){best=score;hi=i}});
+  const headers=(grid[hi]||[]).map((h,i)=>h||("col_"+i));
+  const rows=grid.slice(hi+1).filter(r=>r.some(x=>x)).map(r=>{const o={};headers.forEach((h,i)=>{
+    let val=r[i]||"";
+    if(/date|need|eta|forecast|actual|planned|due/i.test(h)&&/^\d+(\.\d+)?$/.test(val)&&+val>30000&&+val<60000)
+      val=new Date(Date.UTC(1899,11,30)+Math.floor(+val)*864e5).toISOString().slice(0,10);
+    o[h]=val});return o});
+  return{sheet:sh.name,rows}})}
+function normDates(rows){rows.forEach(r=>Object.keys(r).forEach(k=>{
+  const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(r[k]||"").trim());
+  if(m)r[k]=m[3]+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0")}));return rows}
+
+function ingest(name,rows,msgs){rows=normDates(rows.map(mapRow)).filter(r=>Object.values(r).some(v=>v));
+  if(!rows.length){msgs.push(name+" empty/skipped");return}
+  const t=tableFor(name,rows);
+  if(t==="sites"){rows.forEach(r=>{if(!r.site_id)return;const ex=siteById(r.site_id);
+    if(ex)Object.assign(ex,r);else DB.sites.push(r)})}
+  else DB[t]=rows;
+  msgs.push(`${name} -> ${t} (${rows.length} rows)`)}
+async function importFiles(fileList){let msgs=[];
+ for(const f of fileList){try{const ln=f.name.toLowerCase();
+  if(ln.endsWith(".json")){const d=JSON.parse(await f.text());
+    if(d.siteops_pack){msgs.push(f.name+" update pack: "+mergePack(d));continue}
+    TABLES.forEach(t=>{if(Array.isArray(d[t]))DB[t]=d[t]});msgs.push(f.name+" (JSON restore)");continue}
+  if(ln.endsWith(".zip")){msgs.push(f.name+" photo pack: "+await importPhotoPack(await f.arrayBuffer()));continue}
+  if(ln.endsWith(".xlsx")){const sheets=await parseXLSX(await f.arrayBuffer());
+    sheets.forEach(sh=>ingest(f.name+" ["+sh.sheet+"]",sh.rows,msgs));continue}
+  let txt=await f.text();
+  if(ln.endsWith(".tsv"))txt=txt.split("\n").map(l=>l.split("\t").map(c=>'"'+c.replace(/"/g,'""')+'"').join(",")).join("\n");
+  ingest(f.name,parseCSV(txt),msgs);
+ }catch(e){msgs.push(f.name+" FAILED: "+e.message)}}
+ save();render(active);setNotice("Import complete: "+msgs.join(" | "))}
+
+/* ============ automation engine (deterministic, auditable — every flag shows its reason) ============ */
+function readiness(s){if(!yes(s.cx_in_scope))return null;let got=0,tot=0,missing=[],crit=[];
+ READINESS_DOCS.forEach(d=>{const w=d[2]?2:1;tot+=w;if(yes(s[d[0]]))got+=w;else{missing.push(d[1]);if(d[2])crit.push(d[1])}});
+ const mat=materialReadiness(s.site_id);
+ return{score:pct(got,tot),missing,crit,matScore:mat?mat.deliveredPct:null,
+  gate:crit.length?"NOT READY — critical gaps":missing.length?"Ready with actions":"READY"}}
+function materialReadiness(siteId){const ms=DB.materials.filter(m=>normId(m.site_id)===normId(siteId));if(!ms.length)return null;
+ let req=0,del=0,cov=0,short=[];ms.forEach(m=>{const r=num(m.required_qty),d=num(m.delivered_qty),c=d+num(m.allocated_qty)+num(m.in_transit_qty);
+  req+=r;del+=d;cov+=Math.min(c,r);if(c<r)short.push({material_id:m.material_id,description:m.description,short_by:r-c,need_by_date:m.need_by_date,eta:m.eta})});
+ return{lines:ms.length,req,del,deliveredPct:pct(del,req),coveragePct:pct(cov,req),short}}
+function copReadiness(siteId){const qs=DB.cx_quality.filter(q=>normId(q.site_id)===normId(siteId));if(!qs.length)return null;
+ let req=0,recv=0,appr=0;qs.forEach(q=>{req+=num(q.required);recv+=Math.min(num(q.received),num(q.required));appr+=Math.min(num(q.approved),num(q.required))});
+ return{req,recv,appr,receivedPct:pct(recv,req),approvedPct:pct(appr,req),
+  gaps:qs.filter(q=>num(q.approved)<num(q.required)).map(q=>`${q.shot_type}: ${q.approved}/${q.required} approved`)}}
+function milestoneState(m){if(m.actual_date)return{state:"Complete",cls:"good",slip:busDays(m.planned_date,m.actual_date)};
+ const fc=m.forecast_date||m.planned_date,dt=daysTo(fc);
+ if(dt!=null&&dt<0)return{state:"Overdue",cls:"bad",slip:busDays(m.planned_date,iso(today()))};
+ if(m.planned_date&&fc>m.planned_date)return{state:"Forecast slip",cls:"warn",slip:busDays(m.planned_date,fc)};
+ if(dt!=null&&dt<=3)return{state:"Due soon",cls:"warn",slip:0};
+ return{state:"On track",cls:"good",slip:0}}
+function openPunch(siteId){return DB.punch.filter(p=>(!siteId||normId(p.site_id)===normId(siteId))&&!/closed/i.test(p.status||""))}
+function siteHealth(s){let score=100;const why=[];
+ const r=readiness(s);if(r&&r.crit.length&&!s.cx_start_actual){score-=25;why.push("Readiness critical gaps: "+r.crit.join(", "))}
+ const mat=materialReadiness(s.site_id);
+ if(yes(s.logistics_in_scope)&&mat&&mat.short.length){score-=20;why.push("Material short: "+mat.short.map(x=>x.material_id+" x"+x.short_by).join(", "))}
+ const over=DB.milestones.filter(m=>normId(m.site_id)===normId(s.site_id)&&milestoneState(m).state==="Overdue");
+ if(over.length){score-=Math.min(30,over.length*12);why.push("Overdue milestones: "+over.map(m=>m.milestone).join(", "))}
+ const cp=openPunch(s.site_id).filter(p=>/critical/i.test(p.severity));if(cp.length){score-=15;why.push("Critical punch open: "+cp.length)}
+ if(/reject/i.test(s.customer_acceptance||"")){score-=15;why.push("Customer rejection open")}
+ score=Math.max(0,score);
+ return{score,rag:score>=85?"Green":score>=60?"Amber":"Red",why}}
+/* Cross-scope dependency automation: the value of one platform */
+function crossAlerts(){const out=[];
+ DB.sites.forEach(s=>{const scope=scopeOf(s),mat=materialReadiness(s.site_id),r=readiness(s);
+  const cxStartIn=daysTo(s.cx_start_forecast),needIn=daysTo(s.need_by_date);
+  if(scope==="Both scopes"&&!s.cx_start_actual&&cxStartIn!=null&&cxStartIn<=7&&mat&&mat.deliveredPct<100)
+   out.push({sev:cxStartIn<=2?"Critical":"High",site_id:s.site_id,alert:`CX Start in ${cxStartIn} day(s) but material only ${mat.deliveredPct}% delivered`,action:"Logistics: expedite / reallocate; CX: confirm crew mobilization decision",owner:"Logistics Lead"});
+  if(scope==="Both scopes"&&s.need_by_date&&s.cx_start_forecast&&s.need_by_date>s.cx_start_forecast)
+   out.push({sev:"High",site_id:s.site_id,alert:`Need-By Date (${s.need_by_date}) is AFTER CX Start forecast (${s.cx_start_forecast})`,action:"Realign NBD to CX plan or reforecast CX Start",owner:"Logistics Lead"});
+  if(yes(s.logistics_in_scope)&&mat&&mat.deliveredPct===100&&!s.cx_start_actual&&cxStartIn!=null&&cxStartIn>14)
+   out.push({sev:"Medium",site_id:s.site_id,alert:"Material fully delivered but CX Start is >14 days out — aging / site storage risk",action:"Confirm secure storage or defer further call-offs",owner:"CX Lead"});
+  if(s.cx_complete_actual&&yes(s.logistics_in_scope)){
+   const sur=DB.milestones.find(m=>normId(m.site_id)===normId(s.site_id)&&/surplus/i.test(m.milestone));
+   if(sur&&!sur.actual_date)out.push({sev:"High",site_id:s.site_id,alert:"CX complete but surplus return not closed — Logistics invoice gate and asset aging exposed",action:"Return surplus, close asset record, then invoice 100%",owner:"Logistics Lead"});}
+  if(scope==="CX only"&&r&&r.crit.length&&cxStartIn!=null&&cxStartIn<=7)
+   out.push({sev:"High",site_id:s.site_id,alert:"CX-only site: readiness critical gaps inside 7 days of CX Start (no Logistics scope to pull material status from)",action:"Close: "+r.crit.join(", "),owner:"CX Lead"});
+  if(scope==="Logistics only"&&needIn!=null&&needIn<0&&mat&&mat.deliveredPct<100)
+   out.push({sev:"Critical",site_id:s.site_id,alert:`Logistics-only site past Need-By Date, material ${mat.deliveredPct}% delivered`,action:"Escalate blocker within 1 business day per SLA",owner:"Logistics Lead"});
+ });
+ return out}
+/* Reallocation matcher: match shortages to aged surplus first (kills aging + avoids new orders) */
+function reallocations(){const out=[];const pool=DB.inventory.map(i=>({...i,left:num(i.qty_available)}))
+  .filter(i=>i.left>0&&!/damaged|defect|scrap/i.test(i.condition||""))
+  .sort((a,b)=>num(b.aging_days)-num(a.aging_days));
+ DB.materials.forEach(m=>{const short=num(m.required_qty)-num(m.delivered_qty)-num(m.allocated_qty)-num(m.in_transit_qty);
+  if(short<=0)return;let need=short;const site=siteById(m.site_id);
+  pool.filter(i=>normId(i.material_id)===normId(m.material_id)&&i.left>0)
+   .sort((a,b)=>((site&&a.market===site.market)?0:1)-((site&&b.market===site.market)?0:1)||num(b.aging_days)-num(a.aging_days))
+   .forEach(i=>{if(need<=0)return;const take=Math.min(need,i.left);i.left-=take;need-=take;
+    out.push({site_id:m.site_id,material_id:m.material_id,description:m.description,qty:take,from:i.warehouse,aging_days:i.aging_days,
+     need_by_date:m.need_by_date,action:`Call out ${take} x ${m.material_id} from ${i.warehouse} (aged ${i.aging_days}d) instead of new order`})});
+  if(need>0)out.push({site_id:m.site_id,material_id:m.material_id,description:m.description,qty:need,from:"—",aging_days:"",need_by_date:m.need_by_date,action:`Still short ${need} after reallocation — expedite order / call-off`});
+ });return out}
+function agingBucket(d){d=num(d);return d>180?">180d":d>90?"91-180d":d>60?"61-90d":d>30?"31-60d":"0-30d"}
+/* Prioritized action queue across both scopes */
+function actionQueue(){const out=[];
+ crossAlerts().forEach(a=>out.push({sev:a.sev,scope:"Cross-scope",site_id:a.site_id,title:a.alert,action:a.action,owner:a.owner,due:"1 business day"}));
+ DB.milestones.forEach(m=>{const st=milestoneState(m);
+  if(st.state==="Overdue")out.push({sev:"High",scope:m.scope,site_id:m.site_id,title:`${m.milestone} overdue (planned ${m.planned_date})`,action:"Actualize with evidence or reforecast + escalate",owner:m.owner||"",due:"Immediate"});
+  if(m.actual_date&&!m.evidence)out.push({sev:"Medium",scope:m.scope,site_id:m.site_id,title:`${m.milestone} actualized without evidence reference`,action:"Attach evidence — milestones actualize only on verified evidence (SOW)",owner:m.owner||"",due:"1 business day"});});
+ openPunch().forEach(p=>{const d=daysTo(p.due_date);if(d!=null&&d<0)out.push({sev:"High",scope:"CX",site_id:p.site_id,title:`Punch ${p.punch_id} overdue: ${p.item}`,action:"Punch communication / correction chase",owner:p.owner,due:p.due_date})});
+ DB.defects.forEach(d=>{const t=daysTo(d.target_close);if(!/closed/i.test(d.status||"")&&t!=null&&t<0)out.push({sev:"High",scope:"Logistics",site_id:d.site_id,title:`${d.case_type} ${d.case_id} past target close`,action:d.detail||"Close or replan case",owner:d.owner,due:d.target_close})});
+ DB.deliveries.forEach(d=>{if(!/delivered/i.test(d.status||"")&&d.eta&&d.need_by_date&&d.eta>d.need_by_date)
+  out.push({sev:"High",scope:"Logistics",site_id:d.site_id,title:`Delivery ${d.delivery_id} ETA ${d.eta} misses Need-By ${d.need_by_date}`,action:"Expedite, split shipment, or reallocate from aged stock",owner:"Logistics Lead",due:"1 business day"})});
+ const rank={Critical:0,High:1,Medium:2,Low:3};
+ return out.sort((a,b)=>(rank[a.sev]??9)-(rank[b.sev]??9))}
+/* Invoice gates exactly as SOW: CX 25/35/40, Logistics 100% at CX complete */
+function invoiceGates(s){const ms=DB.milestones.filter(m=>normId(m.site_id)===normId(s.site_id));
+ const done=n=>{const m=ms.find(x=>x.milestone===n);return !!(m&&m.actual_date&&m.evidence)};
+ const r=readiness(s),cop=copReadiness(s.site_id);
+ const cx=[{gate:"CX 25% — Readiness & CX Start",ready:!!(done("Readiness Review")&&done("CX Start")&&done("First-Day VSS")),evidence:"Build plan, readiness record, First-Day VSS, forecast entered"},
+  {gate:"CX 35% — Construction & Final-Day VSS",ready:!!(done("Construction Complete")&&done("Final-Day VSS")),evidence:"Final-Day VSS, evidence reviewed, punch documented"},
+  {gate:"CX 40% — COP Completion & Submission",ready:!!(done("COP Submitted")&&(cop?cop.approvedPct>=95:true)),evidence:"COP accepted as submission-ready and submitted (customer acceptance is not a payment gate)"}];
+ const log=[{gate:"Logistics 100% — at CX Complete",ready:!!(s.cx_complete_actual||done("Construction Complete")),evidence:"CX Complete actualized; surplus/asset closure tracked separately"}];
+ return{cx:yes(s.cx_in_scope)?cx:[],log:yes(s.logistics_in_scope)?log:[]}}
+
+/* ============ views ============ */
+const TABS=[["Executive Dashboard","both"],["Site Control Tower","both"],["Milestones & Forecast","both"],
+ ["CX: Readiness & VSS","cx"],["CX: Photo QA & COP","cx"],["Logistics: BOM & Material","log"],
+ ["Logistics: Inventory & Aging","log"],["Logistics: Deliveries & Defects","log"],
+ ["Risks, Punch & Actions","both"],["SLA / KPI & Invoice Gates","both"],["Deliverables & Reports","both"],["Automation & Data","both"]];
+const NAV_GROUPS=[["Overview",["Executive Dashboard","Site Control Tower","Milestones & Forecast"]],
+["Construction",["CX: Readiness & VSS","CX: Photo QA & COP","Crew Photo Upload"]],
+["Logistics",["Logistics: BOM & Material","Logistics: Inventory & Aging","Logistics: Deliveries & Defects"]],
+["Governance",["Risks, Punch & Actions","SLA / KPI & Invoice Gates","Deliverables & Reports","Data Entry","Team & Updates","Automation & Data"]]];
+const PAGE_SUB={"Executive Dashboard":"Portfolio status across both scopes.","Site Control Tower":"All sites, scope and health.",
+"Milestones & Forecast":"Planned, forecast and actual dates with evidence status.","CX: Readiness & VSS":"Readiness checks and supervision schedule.",
+"CX: Photo QA & COP":"Photo verification and close-out completeness.","Crew Photo Upload":"For build crew on site: take and submit site photos.","Logistics: BOM & Material":"Material readiness, shortages and call-outs.",
+"Logistics: Inventory & Aging":"Warehouse inventory, aging and surplus.","Logistics: Deliveries & Defects":"Deliveries, pickups and defect cases.",
+"Risks, Punch & Actions":"Open risks, punch items and actions.","SLA / KPI & Invoice Gates":"Service levels and invoice readiness.",
+"Deliverables & Reports":"Deliverables register and report exports.","Automation & Data":"Rules, data inputs and templates.","Data Entry":"Add and update sites, milestones, punch and material.","Team & Updates":"Engineer workload, recent updates and update packs."};
+function buildTabs(){$("tabs").innerHTML=NAV_GROUPS.map(g=>`<div class="nav-label">${g[0]}</div>`+
+ g[1].map(t=>`<button class="tab ${t===active?"active":""}" onclick="render('${t}')">${t}</button>`).join("")).join("");
+ const uf=$("userFoot");if(uf)uf.innerHTML=(currentUser?esc(currentUser)+" · "+esc(currentRole)+"<br>":"")+"Construction Support<br>Logistics Management";const pt=$("pageTitle"),ps=$("pageSub");if(pt)pt.textContent=active;if(ps)ps.textContent=PAGE_SUB[active]||""}
+function filteredSites(){return DB.sites.filter(s=>(scopeFilter==="All"||scopeOf(s)===scopeFilter)&&
+ (!myOnly||!currentUser||s.cx_owner===currentUser||s.logistics_owner===currentUser)&&
+ (!searchQ||JSON.stringify(s).toLowerCase().includes(searchQ.toLowerCase())))}
+function filterBar(){return `<div class="filters noprint"><select onchange="scopeFilter=this.value;render(active)">
+ ${["All","Both scopes","CX only","Logistics only"].map(o=>`<option ${o===scopeFilter?"selected":""}>${o}</option>`).join("")}</select>
+ <input id="searchBox" placeholder="Search site / market / owner" value="${esc(searchQ)}" oninput="searchQ=this.value;render(active);var b=document.getElementById('searchBox');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}" style="min-width:240px">
+ <label class="small"><input type="checkbox" ${myOnly?"checked":""} onchange="myOnly=this.checked;render(active)"> My sites${currentUser?" ("+esc(currentUser)+")":""}</label><span class="small">${filteredSites().length} of ${DB.sites.length} sites</span></div>`}
+function cards(items){return `<div class="cards">${items.map(i=>`<div class="card" onclick="render('${i[2]||active}')"><div class="kpi ${i[3]||""}">${esc(i[1])}</div><div class="label">${esc(i[0])}</div></div>`).join("")}</div>`}
+function vDashboard(){const S=DB.sites,both=S.filter(s=>scopeOf(s)==="Both scopes").length,cx=S.filter(s=>yes(s.cx_in_scope)).length,lg=S.filter(s=>yes(s.logistics_in_scope)).length;
+ const over=DB.milestones.filter(m=>milestoneState(m).state==="Overdue").length;
+ const short=DB.materials.filter(m=>num(m.required_qty)>num(m.delivered_qty)+num(m.allocated_qty)+num(m.in_transit_qty)).length;
+ const acts=actionQueue(),crit=acts.filter(a=>a.sev==="Critical").length;
+ const red=S.filter(s=>siteHealth(s).rag==="Red").length;
+ const invReady=S.reduce((n,s)=>{const g=invoiceGates(s);return n+g.cx.concat(g.log).filter(x=>x.ready).length},0);
+ let h=filterBar()+cards([["Sites in registry",S.length,"Site Control Tower"],["Both scopes",both,"Site Control Tower","green"],
+  ["CX scope sites",cx,"CX: Readiness & VSS"],["Logistics scope sites",lg,"Logistics: BOM & Material"],
+  ["Overdue milestones",over,"Milestones & Forecast",over?"red":"green"],["Material lines short",short,"Logistics: BOM & Material",short?"red":"green"]]);
+ h+=`<div style="height:12px"></div>`+cards([["Red-health sites",red,"Site Control Tower",red?"red":"green"],
+  ["Critical actions",crit,"Risks, Punch & Actions",crit?"red":"green"],["Open punch items",openPunch().length,"Risks, Punch & Actions"],
+  ["Open OBF/RMA/EPL/lost",DB.defects.filter(d=>!/closed/i.test(d.status||"")).length,"Logistics: Deliveries & Defects"],
+  ["Invoice gates ready",invReady,"SLA / KPI & Invoice Gates","green"],["Aged inventory >90d",DB.inventory.filter(i=>num(i.aging_days)>90).length,"Logistics: Inventory & Aging","amber"]]);
+ h+=`<div class="grid2"><div class="panel"><h3>Cross-scope alerts</h3><div class="hint">CX dates checked against Logistics material status for each site.</div>
+  ${crossAlerts().length?crossAlerts().slice(0,8).map(a=>`<div class="agent ${a.sev==="Critical"?"red":"amber"}"><b>${esc(a.site_id)}</b> ${pill(a.sev)}<br>${esc(a.alert)}<br><span class="small">Action: ${esc(a.action)} · Owner: ${esc(a.owner)}</span></div>`).join(""):'<p class="small">No cross-scope conflicts detected.</p>'}</div>
+ <div class="panel"><h3>Priority actions</h3><div class="hint">Highest severity first. Full list under Risks, Punch &amp; Actions.</div>
+  ${acts.slice(0,8).map(a=>`<div class="agent ${a.sev==="Critical"?"red":a.sev==="High"?"amber":""}"><b>${esc(a.site_id)}</b> ${pill(a.scope)} ${pill(a.sev)}<br>${esc(a.title)}<br><span class="small">${esc(a.action)} · ${esc(a.owner||"")}</span></div>`).join("")||'<p class="small">Queue clear.</p>'}</div></div>`;
+ h+=`<div class="panel"><h3>Portfolio by site type and scope</h3>${table(SITE_TYPES.map(t=>{const ss=S.filter(s=>s.site_type===t);
+   return{type:t,sites:ss.length,both:ss.filter(s=>scopeOf(s)==="Both scopes").length,cx_only:ss.filter(s=>scopeOf(s)==="CX only").length,log_only:ss.filter(s=>scopeOf(s)==="Logistics only").length,
+    red:ss.filter(s=>siteHealth(s).rag==="Red").length}}),
+  [["type","Site type (driver)"],["sites","Sites"],["both","Both"],["cx_only","CX only"],["log_only","Logistics only"],["red","Red health"]])}</div>`;
+ return h}
+function vControlTower(){const rows=filteredSites().map(s=>{const h=siteHealth(s),r=readiness(s),m=materialReadiness(s.site_id),c=copReadiness(s.site_id);
+ return{...s,_scope:scopeOf(s),_health:h,_r:r,_m:m,_c:c}});
+ return filterBar()+`<div class="panel"><h3>Site Control Tower — one registry, both scopes</h3>
+ <div class="hint">A site can sit in CX only, Logistics only, or both. Click a site to pull its full record from the other scope. Health score shows its reasons — no black box.</div>
+ ${table(rows,[["site_id","Site",siteLink],["site_name","Name"],["market","Market"],["site_type","Type"],
+  ["_scope","Scope",r=>pill(r._scope)],["status","Status",r=>pill(r.status)],
+  ["_health","Health",r=>`<b>${r._health.score}</b> ${pill(r._health.rag)}`],
+  ["_r","CX readiness",r=>r._r?bar(r._r.score):"-"],["_m","Material delivered",r=>r._m?bar(r._m.deliveredPct):"-"],
+  ["_c","COP photos approved",r=>r._c?bar(r._c.approvedPct):"-"],
+  ["cx_start_forecast","CX Start fcst"],["need_by_date","Need-By"],["cx_complete_forecast","CX Complete fcst"],
+  ["_health","Why (top reason)",r=>esc(r._health.why[0]||"On track")]])}</div>`}
+function vMilestones(){const rows=DB.milestones.filter(m=>!searchQ||JSON.stringify(m).toLowerCase().includes(searchQ.toLowerCase()))
+  .map(m=>({...m,_st:milestoneState(m)})).sort((a,b)=>(a.forecast_date||a.planned_date||"").localeCompare(b.forecast_date||b.planned_date||""));
+ const dates=rows.flatMap(m=>[parseD(m.planned_date),parseD(m.forecast_date),parseD(m.actual_date)]).filter(Boolean);
+ const min=dates.length?Math.min(...dates):Date.now(),max=dates.length?Math.max(...dates):Date.now()+864e5*30,span=Math.max(1,max-min);
+ const gantt=m=>{const p=parseD(m.planned_date),f=parseD(m.forecast_date||m.planned_date),a=parseD(m.actual_date);
+  const L=d=>Math.max(0,Math.min(100,100*(d-min)/span));const end=a||f;
+  return `<div class="gantt"><i class="${a?"done":m._st.state==="Overdue"?"late":""}" style="left:${L(p)}%;width:${Math.max(2,L(end)-L(p))}%"></i><b style="left:${L(today())}%"></b></div>`};
+ return filterBar()+`<div class="banner blue">Milestone rule from both SOWs: actualize only on verified evidence. The engine flags any actual date with no evidence reference, any forecast slip in business days, and anything overdue. Black tick = today.</div>
+ <div class="panel"><h3>Construction &amp; Logistics milestone tracker</h3>
+ ${table(rows,[["site_id","Site",siteLink],["scope","Scope",r=>pill(r.scope)],["milestone","Milestone"],["planned_date","Planned"],["forecast_date","Forecast"],["actual_date","Actual"],
+  ["_st","State",r=>pill(r._st.state)],["_st","Slip (bus. days)",r=>r._st.slip==null?"-":r._st.slip],
+  ["evidence","Evidence",r=>r.actual_date&&!r.evidence?'<span class="pill bad">Missing</span>':esc(r.evidence||"-")],
+  ["owner","Owner"],["milestone","Timeline",gantt]])}</div>`}
+function vCXReadiness(){const rows=filteredSites().filter(s=>yes(s.cx_in_scope)).map(s=>({...s,_r:readiness(s),_m:materialReadiness(s.site_id)}));
+ return filterBar()+`<div class="banner">Mobilization gate: a site with critical document gaps (CD, RFDS, SA/MA, BOM, permit, access, crew certs, build plan) is flagged <b>NOT READY</b> before First-Day VSS. Material status is pulled live from the Logistics scope where the site is in both.</div>
+ <div class="panel"><h3>CX readiness review — automated document &amp; prerequisite check</h3>
+ ${table(rows,[["site_id","Site",siteLink],["site_type","Type"],["cx_start_forecast","CX Start fcst"],
+  ["_r","Readiness",r=>bar(r._r.score)],["_r","Gate",r=>pill(r._r.gate)],
+  ["_r","Missing items (owner + due in action queue)",r=>esc(r._r.missing.join(", ")||"None")],
+  ["_m","Material (from Logistics)",r=>r._m?bar(r._m.deliveredPct):'<span class="pill grey">Not in Logistics scope</span>'],
+  ["build_supplier","Build SP"],["cx_owner","CX owner"]])}</div>
+ <div class="grid2"><div class="panel"><h3>VSS schedule &amp; records due</h3><div class="hint">First-Day and Final-Day VSS derived from milestone dates; record due within 1 business day (SLA).</div>
+ ${table(DB.milestones.filter(m=>/VSS/.test(m.milestone)).map(m=>({...m,_st:milestoneState(m)})),
+  [["site_id","Site",siteLink],["milestone","Session"],["planned_date","Planned"],["actual_date","Held"],["_st","State",r=>pill(r._st.state)],["evidence","Record",r=>r.actual_date&&!r.evidence?'<span class="pill bad">Record missing</span>':esc(r.evidence||"-")]])}</div>
+ <div class="panel"><h3>Daily CX status</h3><div class="hint">Prepared from current data for each active CX site, for engineer review.</div>
+ ${rows.filter(s=>!/complete/i.test(s.status||"")).map(s=>`<div class="agent"><b>${esc(s.site_id)} ${esc(s.site_name||"")}</b> — ${esc(s.status)}<br>
+  <span class="small">CX Start fcst ${esc(s.cx_start_forecast||"-")} · CX Complete fcst ${esc(s.cx_complete_forecast||"-")} · Readiness ${s._r.score}% (${esc(s._r.gate)}) · Material ${s._m?s._m.deliveredPct+"% delivered":"n/a"} · Open punch ${openPunch(s.site_id).length} · Next action: ${esc(siteHealth(s).why[0]||"Continue per build plan")}</span></div>`).join("")||'<p class="small">No active CX sites.</p>'}
+ <button class="noprint" onclick="download('Daily_CX_Status.csv',toCSV(dailyCXRows()))">Download Daily CX Status (CSV)</button></div></div>`}
+function dailyCXRows(){return DB.sites.filter(s=>yes(s.cx_in_scope)).map(s=>{const r=readiness(s),m=materialReadiness(s.site_id);
+ return{site_id:s.site_id,site_name:s.site_name,market:s.market,site_type:s.site_type,status:s.status,cx_start_forecast:s.cx_start_forecast||"",
+ cx_complete_forecast:s.cx_complete_forecast||"",readiness_pct:r?r.score:"",readiness_gate:r?r.gate:"",missing:r?r.missing.join("; "):"",
+ material_delivered_pct:m?m.deliveredPct:"",open_punch:openPunch(s.site_id).length,risks:siteHealth(s).why.join("; "),owner:s.cx_owner||""}})}
+function vPhotoCOP(){const rows=filteredSites().filter(s=>yes(s.cx_in_scope)).map(s=>({...s,_c:copReadiness(s.site_id)}));
+ const shotTypes=[...new Set(Object.values(PHOTO_MATRIX).flatMap(o=>Object.keys(o)))];
+ return filterBar()+`<div class="banner blue"><b>Phone photo verification.</b> Each crew photo is checked for capture time, GPS distance from site, device, reuse across sites, image quality, and content subject (local CV model, claimed shot type vs detected). Flagged for engineer review; photos and COP submissions are not altered.</div>
+ <div class="panel noprint"><h3>Verify crew phone photos</h3><div class="filters">
+ <select id="qaSite">${DB.sites.filter(s=>yes(s.cx_in_scope)).map(s=>`<option>${esc(s.site_id)}</option>`).join("")}</select>
+ <select id="qaShot">${shotTypes.map(t=>`<option>${esc(t)}</option>`).join("")}</select>
+ <label class="filebtn">Select photos<input id="qaFiles" type="file" multiple accept="image/*" style="display:none" onchange="runPhotoQA(this.files)"></label>
+ <button class="ghost" onclick="exportTrainingSet()">Export labelled training set</button>
+ <span class="small" id="cvStatus">${SiteCV.status()}</span>
+ <span class="small">Verdict: Verified / Engineer review / Failed. Site latitude/longitude (Data Entry) enables GPS distance checks. Failures can be turned into punch items in one click.</span></div>
+ <div id="qaOut">${photos.length?photoTable():'<p class="small">No photos checked yet this session.</p>'}</div></div>
+ <div class="panel"><h3>COP completeness by site — required photo matrix vs approved</h3>
+ ${table(rows,[["site_id","Site",siteLink],["site_type","Type"],["cop_status","COP status",r=>pill(r.cop_status||"Not started")],
+  ["_c","Photos received",r=>r._c?bar(r._c.receivedPct):"-"],["_c","Photos approved",r=>r._c?bar(r._c.approvedPct):"-"],
+  ["_c","Gaps",r=>esc(r._c?r._c.gaps.join("; ")||"Complete":"No photo register imported")],
+  ["customer_acceptance","Customer acceptance",r=>pill(r.customer_acceptance||"Pending")]])}</div>
+ <div class="panel"><h3>Photo register detail</h3>${table(DB.cx_quality,[["site_id","Site",siteLink],["shot_type","Shot type"],["required","Required"],["received","Received"],["approved","Approved"],["last_review_date","Last review"],["reviewer","Reviewer"]])}</div>`}
+function photoTable(){return table(photos.map((p,i)=>({...p,_i:i})),
+ [["thumb","Photo",r=>r.thumb?`<img class="thumb" src="${r.thumb}">`:"-"],["site_id","Site"],["shot_type","Shot type"],["file","File"],
+  ["taken","Taken (phone)"],["gps","GPS / distance to site"],["device","Device"],
+  ["dims","Resolution"],["detected","Detected (CV)"],["verdict","Verification",r=>pill(r.verdict)],["reason","Checks"],
+  ["content","Content check (engineer)",r=>r.content==="Approved"?'<span class="badge b-green">Content approved</span>'
+   :r.content==="Rejected"?'<span class="badge b-red">Content rejected</span>'
+   :`<button class="ghost" onclick="contentCheck(${r._i},'Approved')">Approve</button> <button class="ghost" onclick="contentCheck(${r._i},'Rejected')">Reject</button>`],
+  ["_i","Action",r=>r.verdict!=="Verified"?`<button class="ghost" onclick="photoToPunch(${r._i})">Create punch</button>`:"-"]])}
+
+/* CV content verification: local YOLO11n ONNX model in the browser
+   (onnxruntime-web WASM, same pattern as Data Center Inventory Agent).
+   Model files live in model/ next to this HTML: site-photo-yolo11n.onnx,
+   model.json, ort.min.js, ort-wasm-simd-threaded.mjs/.wasm.
+   If the model folder is absent (e.g. single HTML opened alone),
+   metadata verification runs unchanged and content check is skipped.
+   Model flags only; photos and COP submissions are never altered.
+   Trained on public human-labelled data; see cv/DATASET.md.
+   Ultralytics YOLO11n is AGPL-3.0; ONNX Runtime is MIT. */
+const CV_CLASSES=["Antenna","RRU / radio","Mount / steelwork","Grounding","Battery","Cabinet / shelter",
+ "Cable / fiber routing","Label / serial plate","Tower / structure","Small cell radio","DAS antenna","Power / rectifier"];
+/* Classes the prototype model actually detects (public data exists).
+   Grounding, Label / serial plate, Small cell radio, DAS antenna have
+   no usable public training data yet; they join after crew-pack retrain. */
+const CV_MODEL_CLASSES=["Antenna","RRU / radio","Mount / steelwork","Battery","Cabinet / shelter",
+ "Cable / fiber routing","Tower / structure","Power / rectifier"];
+/* Expected detected classes per PHOTO_MATRIX shot type. Shot types not
+   listed get no CV flag (no model coverage); engineer check still applies. */
+const CV_EXPECTED={"Antenna & mount":["Antenna","Mount / steelwork"],
+ "Radio units":["RRU / radio"],"Radio unit":["RRU / radio"],
+ "Baseband / cabinet":["Cabinet / shelter","Power / rectifier","Battery"],
+ "Cabling & grounding":["Cable / fiber routing"],
+ "Cabling & pathways":["Cable / fiber routing"],
+ "Power":["Power / rectifier","Battery"],"Power & fiber":["Power / rectifier","Battery","Cable / fiber routing"],
+ "Site overview":["Tower / structure","Cabinet / shelter","Antenna"],
+ "Tower / structure":["Tower / structure"],
+ "Pole / mount":["Mount / steelwork","Tower / structure","Antenna"],
+ "Antenna points":["Antenna"]};
+const CV_CONF=0.35;          /* detection threshold */
+const CV_MISMATCH_CONF=0.45; /* stronger evidence needed to flag mismatch */
+const SiteCV=(()=>{let session=null,loading=null,meta=null,failed=false;
+ const status=()=>session?"CV content model loaded ("+(meta?meta.classes.length:CV_MODEL_CLASSES.length)+" classes). Flags only; engineer decides."
+  :failed?"CV content model not found (model/ folder). Metadata verification only."
+  :"CV content model loads on first photo check (model/ folder).";
+ function loadScript(src){return new Promise((res,rej)=>{const el=document.createElement("script");
+  el.src=src;el.onload=res;el.onerror=rej;document.head.appendChild(el)})}
+ async function ensureLoaded(){if(session)return session;if(failed)return null;
+  if(loading)return loading;
+  loading=(async()=>{try{
+   if(!window.ort)await loadScript("model/ort.min.js");
+   window.ort.env.wasm.wasmPaths=new URL("model/",location.href).href;
+   window.ort.env.wasm.numThreads=Math.min(4,navigator.hardwareConcurrency||2);
+   try{const r=await fetch("model/model.json");if(r.ok)meta=await r.json()}catch(e){}
+   const res=await fetch("model/site-photo-yolo11n.onnx");
+   if(!res.ok)throw new Error("model HTTP "+res.status);
+   const bytes=new Uint8Array(await res.arrayBuffer());
+   session=await window.ort.InferenceSession.create(bytes,
+    {executionProviders:["wasm"],graphOptimizationLevel:"all"});
+   return session;
+  }catch(e){failed=true;return null}})();
+  return loading}
+ function letterbox(bmp,size){const scale=Math.min(size/bmp.width,size/bmp.height);
+  const w=Math.round(bmp.width*scale),h=Math.round(bmp.height*scale);
+  const cv=document.createElement("canvas");cv.width=size;cv.height=size;
+  const ctx=cv.getContext("2d");ctx.fillStyle="rgb(114,114,114)";ctx.fillRect(0,0,size,size);
+  const padX=(size-w)/2,padY=(size-h)/2;ctx.drawImage(bmp,padX,padY,w,h);
+  const d=ctx.getImageData(0,0,size,size).data,input=new Float32Array(3*size*size),plane=size*size;
+  for(let i=0;i<plane;i++){input[i]=d[i*4]/255;input[plane+i]=d[i*4+1]/255;input[2*plane+i]=d[i*4+2]/255}
+  return{input,scale,padX,padY}}
+ function iou(a,b){const iw=Math.max(0,Math.min(a.x+a.w/2,b.x+b.w/2)-Math.max(a.x-a.w/2,b.x-b.w/2));
+  const ih=Math.max(0,Math.min(a.y+a.h/2,b.y+b.h/2)-Math.max(a.y-a.h/2,b.y-b.h/2));
+  const inter=iw*ih;return inter?inter/(a.w*a.h+b.w*b.h-inter):0}
+ async function detect(bmp){const sess=await ensureLoaded();if(!sess)return null;
+  const size=(meta&&meta.imgsz)||512,names=(meta&&meta.classes)||CV_MODEL_CLASSES;
+  const lb=letterbox(bmp,size);
+  const tensor=new window.ort.Tensor("float32",lb.input,[1,3,size,size]);
+  const feeds={};feeds[sess.inputNames[0]]=tensor;
+  const out=(await sess.run(feeds))[sess.outputNames[0]];
+  const channels=out.dims[1],anchors=out.dims[2],data=out.data,cands=[];
+  for(let i=0;i<anchors;i++){let best=-1,score=CV_CONF;
+   for(let c=0;c<names.length;c++){const s=data[(4+c)*anchors+i];
+    if(s>score){score=s;best=c}}
+   if(best<0)continue;
+   cands.push({cls:names[best],conf:score,
+    x:(data[i]-lb.padX)/lb.scale,y:(data[anchors+i]-lb.padY)/lb.scale,
+    w:data[2*anchors+i]/lb.scale,h:data[3*anchors+i]/lb.scale})}
+  cands.sort((a,b)=>b.conf-a.conf);const kept=[];
+  for(const det of cands){if(!kept.some(k=>k.cls===det.cls&&iou(k,det)>=0.45))kept.push(det);
+   if(kept.length>=100)break}
+  return kept}
+ return{ensureLoaded,detect,status}})();
+/* Compare detections with claimed shot type. Returns {text, mismatch}. */
+function cvContentVerdict(shot,dets){const expected=CV_EXPECTED[shot];
+ if(!expected)return{text:"content check not covered for "+shot,mismatch:false};
+ if(!dets||!dets.length)return{text:"content check: no known subject detected",mismatch:true};
+ const top={};dets.forEach(d=>{if(!top[d.cls]||d.conf>top[d.cls])top[d.cls]=d.conf});
+ const found=Object.entries(top).sort((a,b)=>b[1]-a[1]);
+ const summary=found.map(([c,s])=>c+" "+s.toFixed(2)).join(", ");
+ if(expected.some(c=>top[c]))return{text:"content ok: "+summary,mismatch:false};
+ const strong=found.filter(([,s])=>s>=CV_MISMATCH_CONF);
+ if(strong.length)return{text:"Content mismatch suspected: claimed "+shot+", detected "+
+  strong.map(([c,s])=>c+" ("+s.toFixed(2)+")").join(", "),mismatch:true};
+ return{text:"content check: expected "+expected.join(" / ")+" not clearly detected ("+summary+")",mismatch:true}}
+async function exportTrainingSet(){const labelled=photos.filter(p=>p._file&&p.content);
+ if(!labelled.length){setNotice("No labelled photos yet. Approve or reject photo content first - those decisions are the training labels.",true);return}
+ const enc=new TextEncoder(),files=[],rows=[];
+ for(let i=0;i<labelled.length;i++){const p=labelled[i];
+  const name=p.content.toLowerCase()+"/"+p.shot_type.replace(/[^A-Za-z0-9]+/g,"-")+"_"+(i+1)+"_"+p.file.replace(/[^\w.\-]+/g,"_");
+  files.push({name,data:new Uint8Array(await p._file.arrayBuffer())});
+  rows.push({file:name,shot_type_claimed:p.shot_type,engineer_decision:p.content,
+   expected_classes:(CV_EXPECTED[p.shot_type]||[]).join(" | "),site_id:p.site_id,verdict:p.verdict})}
+ files.push({name:"labels.csv",data:enc.encode(toCSV(rows))});
+ download("CXLogistics_TrainingSet_"+iso(today())+".zip",makeZipStore(files),"application/zip");
+ setNotice("Training set exported: "+labelled.length+" labelled photo(s). Approved = correct subject, Rejected = wrong subject examples.")}
+
+function contentCheck(i,decision){const p=photos[i];if(!p)return;p.content=decision;
+ const reg=DB.cx_quality.find(q=>normId(q.site_id)===normId(p.site_id)&&q.shot_type===p.shot_type);
+ if(decision==="Approved"){if(reg){reg.approved=Math.min(num(reg.required)||99,num(reg.approved)+1);
+   reg.last_review_date=iso(today());reg.reviewer=currentUser||"Engineer"}
+  logAudit("Photo content approved",p.site_id+" "+p.shot_type+" "+p.file)}
+ else{p.verdict="Failed";p.reason=(p.reason?p.reason+"; ":"")+"Content rejected by engineer - wrong subject for "+p.shot_type;
+  logAudit("Photo content rejected",p.site_id+" "+p.shot_type+" "+p.file)}
+ save();render(active)}
+/* On-device CV: Laplacian-variance blur, mean brightness, average-hash duplicate detection */
+
+/* Phone photo verification: EXIF capture time, GPS, device — parsed locally, photo never altered */
+function parseEXIF(buf){const out={};try{const dv=new DataView(buf),u8=new Uint8Array(buf);
+ if(dv.getUint16(0)!==0xFFD8)return out;let off=2;
+ while(off+4<buf.byteLength){const marker=dv.getUint16(off);if((marker&0xFF00)!==0xFF00)break;
+  const len=dv.getUint16(off+2);
+  if(marker===0xFFE1&&String.fromCharCode(...u8.slice(off+4,off+10))==="Exif\0\0"){
+   const t=off+10,le=dv.getUint16(t)===0x4949;
+   const g16=o=>dv.getUint16(t+o,le),g32=o=>dv.getUint32(t+o,le);
+   const typeSize={1:1,2:1,3:2,4:4,5:8,7:1,9:4,10:8};
+   const valOff=e=>{const size=(typeSize[dv.getUint16(e+2,le)]||1)*dv.getUint32(e+4,le);
+     return size<=4?e+8:t+dv.getUint32(e+8,le)};
+   const readStr=e=>{const n=dv.getUint32(e+4,le),o=valOff(e);
+     return String.fromCharCode(...u8.slice(o,o+n)).replace(/\0.*$/,"").trim()};
+   const readRats=e=>{const n=dv.getUint32(e+4,le),o=valOff(e),r=[];
+     for(let i=0;i<n;i++){const numr=dv.getUint32(o+i*8,le),den=dv.getUint32(o+i*8+4,le);r.push(den?numr/den:0)}return r};
+   const scanIFD=(ifdOff,cb)=>{if(!ifdOff)return;const n=g16(ifdOff);
+     for(let i=0;i<n;i++){const e=t+ifdOff+2+i*12;cb(dv.getUint16(e,le),e)}};
+   let exifIFD=0,gpsIFD=0;
+   scanIFD(g32(4),(tag,e)=>{if(tag===0x010F)out.make=readStr(e);
+     if(tag===0x0110)out.model=readStr(e);if(tag===0x0132)out.datetime=readStr(e);
+     if(tag===0x8769)exifIFD=dv.getUint32(e+8,le);if(tag===0x8825)gpsIFD=dv.getUint32(e+8,le)});
+   scanIFD(exifIFD,(tag,e)=>{if(tag===0x9003)out.taken=readStr(e)});
+   let latRef="",lonRef="",lat=null,lon=null;
+   scanIFD(gpsIFD,(tag,e)=>{if(tag===1)latRef=readStr(e);if(tag===3)lonRef=readStr(e);
+     if(tag===2)lat=readRats(e);if(tag===4)lon=readRats(e)});
+   const dms=a=>a&&a.length>=3?a[0]+a[1]/60+a[2]/3600:null;
+   if(dms(lat)!=null)out.lat=dms(lat)*(latRef==="S"?-1:1);
+   if(dms(lon)!=null)out.lon=dms(lon)*(lonRef==="W"?-1:1);
+   break}
+  off+=2+len}
+ }catch(e){}
+ out.taken=out.taken||out.datetime||"";
+ return out}
+function haversineM(lat1,lon1,lat2,lon2){const R=6371000,r=Math.PI/180;
+ const a=Math.sin((lat2-lat1)*r/2)**2+Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin((lon2-lon1)*r/2)**2;
+ return Math.round(2*R*Math.asin(Math.sqrt(a)))}
+function verifyPhoto(ex,siteRec,hash){const checks=[];let level=0; /* 0 verified,1 review,2 failed */
+ const bump=n=>{level=Math.max(level,n)};
+ if(ex.taken){const m=/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/.exec(ex.taken);
+  if(m){const taken=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);
+   checks.push("taken "+ex.taken.replace(/^(\d{4}):(\d{2}):(\d{2})/,"$1-$2-$3").slice(0,16));
+   if(taken>new Date(Date.now()+864e5)){bump(2);checks.push("capture time in future")}
+   const start=siteRec&&(siteRec.cx_start_actual||siteRec.cx_start_forecast);
+   if(start&&taken<addD(parseD(start),-45)){bump(1);checks.push("taken well before CX window")}
+  }else{bump(1);checks.push("capture time unreadable")}}
+ else{bump(1);checks.push("no capture time in photo (EXIF stripped?)")}
+ let gpsTxt="no GPS in photo";
+ if(ex.lat!=null&&ex.lon!=null){gpsTxt=ex.lat.toFixed(5)+", "+ex.lon.toFixed(5);
+  if(siteRec&&siteRec.latitude&&siteRec.longitude){
+   const dist=haversineM(+siteRec.latitude,+siteRec.longitude,ex.lat,ex.lon);
+   gpsTxt+=" · "+(dist<1000?dist+" m":(dist/1000).toFixed(1)+" km")+" from site";
+   if(dist<=500)checks.push("GPS at site");else if(dist<=2000){bump(1);checks.push("GPS "+dist+" m from site")}
+   else{bump(2);checks.push("GPS far from site ("+(dist/1000).toFixed(1)+" km) — wrong site?")}}
+  else{bump(1);checks.push("site coordinates not set, GPS unverified")}}
+ else{bump(1);checks.push("no GPS — location unverified")}
+ const dupOther=photos.find(p=>p.hash&&p.hash===hash&&normId(p.site_id)!==normId(siteRec?siteRec.site_id:""));
+ if(dupOther){bump(2);checks.push("same photo already used for "+dupOther.site_id+" — reuse")}
+ return{level,checks,gpsTxt,device:[ex.make,ex.model].filter(Boolean).join(" ")||"unknown device",
+  taken:ex.taken?ex.taken.replace(/^(\d{4}):(\d{2}):(\d{2})/,"$1-$2-$3"):"—"}}
+
+async function runPhotoQA(files){const site=$("qaSite").value,shot=$("qaShot").value;let added=0;
+ for(const f of files){try{const bmp=await createImageBitmap(f);
+  const w=160,h=Math.max(1,Math.round(160*bmp.height/bmp.width));
+  const cv=document.createElement("canvas");cv.width=w;cv.height=h;const ctx=cv.getContext("2d");ctx.drawImage(bmp,0,0,w,h);
+  const d=ctx.getImageData(0,0,w,h).data,gray=new Float32Array(w*h);let sum=0;
+  for(let i=0;i<w*h;i++){gray[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];sum+=gray[i]}
+  const bright=Math.round(sum/(w*h));let lap=[],ls=0;
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;const v=4*gray[i]-gray[i-1]-gray[i+1]-gray[i-w]-gray[i+w];lap.push(v);ls+=v}
+  const mean=ls/Math.max(1,lap.length);const blur=Math.round(lap.reduce((a,v)=>a+(v-mean)*(v-mean),0)/Math.max(1,lap.length));
+  /* 8x8 average hash for duplicates */
+  let hash="";const cell=w/8,ch=h/8;let cells=[];
+  for(let cy=0;cy<8;cy++)for(let cx=0;cx<8;cx++){let s2=0,n=0;for(let y=Math.floor(cy*ch);y<(cy+1)*ch;y++)for(let x=Math.floor(cx*cell);x<(cx+1)*cell;x++){s2+=gray[y*w+x];n++}cells.push(s2/Math.max(1,n))}
+  const cm=cells.reduce((a,v)=>a+v,0)/64;hash=cells.map(v=>v>cm?"1":"0").join("");
+  const dup=photos.find(p=>p.hash===hash&&p.site_id===site);
+  const ex=parseEXIF(await f.arrayBuffer());
+  const ver=verifyPhoto(ex,siteById(site),hash);
+  const reasons=[...ver.checks];let verdict=ver.level===2?"Failed":ver.level===1?"Engineer review":"Verified";
+  const downgrade=v=>{if(v==="Failed")verdict="Failed";else if(verdict==="Verified")verdict="Engineer review"};
+  if(bmp.width<1280||bmp.height<960){downgrade("Engineer review");reasons.push(`low resolution ${bmp.width}x${bmp.height}`)}
+  if(blur<60){downgrade("Failed");reasons.push("blurry, retake (sharpness "+blur+")")}else if(blur<140){downgrade("Engineer review");reasons.push("soft focus (sharpness "+blur+")")}
+  if(bright<45){downgrade("Failed");reasons.push("too dark, retake")}else if(bright>225){downgrade("Engineer review");reasons.push("overexposed")}
+  if(dup){downgrade("Engineer review");reasons.push("possible duplicate of "+dup.file)}
+  if(!new RegExp(site.replace(/[^A-Za-z0-9]/g,""),"i").test(f.name.replace(/[^A-Za-z0-9]/g,"")))reasons.push("filename does not contain site ID");
+  let detected="";
+  try{const dets=await SiteCV.detect(bmp);
+   if(dets){const cvv=cvContentVerdict(shot,dets);
+    detected=[...new Set(dets.map(d=>d.cls))].join(", ")||"none";
+    reasons.push(cvv.text);
+    if(cvv.mismatch)downgrade("Engineer review")}
+   else detected="model not loaded";
+  }catch(e){detected="CV check failed"}
+  const tc=document.createElement("canvas");tc.width=148;tc.height=Math.round(148*bmp.height/bmp.width);
+  tc.getContext("2d").drawImage(bmp,0,0,tc.width,tc.height);
+  photos.push({site_id:site,shot_type:shot,file:f.name,dims:bmp.width+"x"+bmp.height,blur,bright,hash,verdict,taken:ver.taken,gps:ver.gpsTxt,device:ver.device,reason:reasons.join("; "),detected,_file:f,thumb:tc.toDataURL("image/jpeg",0.7)});
+  added++}catch(e){photos.push({site_id:site,shot_type:shot,file:f.name,dims:"-",blur:"-",bright:"-",hash:"",verdict:"Engineer review",reason:"Could not decode image: "+e.message,thumb:""})}}
+ /* feed approved technical passes into the photo register (engineer still approves content) */
+ const pass=photos.filter(p=>p.site_id===site&&p.shot_type===shot&&p.verdict==="Verified").length;
+ let reg=DB.cx_quality.find(q=>normId(q.site_id)===normId(site)&&q.shot_type===shot);
+ if(!reg){const s=siteById(site);const req=(PHOTO_MATRIX[s?s.site_type:""]||{})[shot]||0;
+  reg={site_id:site,shot_type:shot,required:req,received:0,approved:0,last_review_date:iso(today()),reviewer:"Photo QA + engineer"};DB.cx_quality.push(reg)}
+ reg.received=Math.max(num(reg.received),photos.filter(p=>p.site_id===site&&p.shot_type===shot).length);
+ reg.last_review_date=iso(today());save();render(active);
+ setNotice(`Photo verification complete: ${added} photo(s) for ${site} / ${shot}. ${pass} verified. Engineer approval still required for COP.`)}
+function photoToPunch(i){const p=photos[i];DB.punch.push({punch_id:"PN-"+(1000+DB.punch.length+1),site_id:p.site_id,
+ item:`Photo retake required (${p.shot_type}): ${p.file} — ${p.reason}`,severity:"Major",status:"Open",owner:"Build SP",
+ raised_date:iso(today()),due_date:dOff(2),source:"Photo QA"});save();render(active);setNotice("Punch item created for "+p.file)}
+
+function vCrew(){const shotTypes=[...new Set(Object.values(PHOTO_MATRIX).flatMap(o=>Object.keys(o)))];
+ return `<div class="panel"><h3>Crew photo upload — on site</h3>
+ <div class="hint">1. Select site and shot type. 2. Take photos with the phone camera, or select original photos from the gallery. 3. Check the verdict before leaving site — retake Failed photos immediately. 4. Export the photo pack (original photos + verification report in one ZIP) and send that file to the remote team by email, Teams or shared drive. Upload originals to VQA as instructed.</div>
+ <div class="filters">
+ <select id="qaSite" style="font-size:15px;padding:11px">${DB.sites.filter(x=>yes(x.cx_in_scope)).map(x=>`<option>${esc(x.site_id)}</option>`).join("")}</select>
+ <select id="qaShot" style="font-size:15px;padding:11px">${shotTypes.map(t=>`<option>${esc(t)}</option>`).join("")}</select></div>
+ <div class="filters">
+ <label class="filebtn" style="font-size:15px;padding:13px 18px">Take photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="runPhotoQA(this.files)"></label>
+ <label class="filebtn ghost" style="font-size:15px;padding:13px 18px">Select original photos<input type="file" multiple accept="image/*" style="display:none" onchange="runPhotoQA(this.files)"></label>
+ <button onclick="exportPhotoPack()">Export photo pack for remote team</button>
+ <button class="ghost" onclick="exportPhotoReport()">Verification report only</button></div>
+ <p class="small">Do not send photos through WhatsApp or messaging apps before verification — they remove GPS and capture time. Location services must be ON in the phone camera.</p>
+ <div id="qaOut">${photos.length?photoTable():'<p class="small">No photos verified yet this session.</p>'}</div></div>
+ <div class="panel"><h3>Remote team workflow</h3>
+ <div class="agent"><b>Crew (build supplier, on site):</b> takes original photos, verifies on the phone before leaving site, exports the photo pack ZIP and sends that one file to the remote team (email / Teams / shared drive), and uploads originals to VQA/TOR. The tool itself sends nothing — the pack file is the transport, same as update packs.</div>
+ <div class="agent"><b>Your remote engineers:</b> import the photo pack with the Import button at the top — photos, verdicts and checks appear in CX: Photo QA &amp; COP. Review flagged photos within the 24-hour SLA, raise punch for failures, approve COP photos.</div>
+ <div class="agent"><b>If crew cannot use the tool:</b> they upload originals to VQA/shared folder as today; your engineer downloads the batch and runs the same verification here. Either route, verification happens before COP submission.</div></div>`}
+
+/* Photo pack: originals + verification manifest in one ZIP — the transport between crew phone and remote team */
+const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function makeZipStore(files){const enc=new TextEncoder(),parts=[],central=[];let offset=0;
+ const u16=n=>[n&255,(n>>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+ files.forEach(f=>{const nb=enc.encode(f.name),crc=crc32(f.data);
+  const local=new Uint8Array([80,75,3,4,20,0,0,0,0,0,0,0,0,0].concat(u32(crc),u32(f.data.length),u32(f.data.length),u16(nb.length),[0,0]));
+  parts.push(local,nb,f.data);
+  central.push(new Uint8Array([80,75,1,2,20,0,20,0,0,0,0,0,0,0,0,0].concat(u32(crc),u32(f.data.length),u32(f.data.length),
+   u16(nb.length),[0,0,0,0,0,0,0,0,0,0,0,0].concat(u32(offset)))),nb);
+  offset+=local.length+nb.length+f.data.length});
+ const csize=central.reduce((a,b)=>a+b.length,0);
+ const end=new Uint8Array([80,75,5,6,0,0,0,0].concat(u16(files.length),u16(files.length),u32(csize),u32(offset),[0,0]));
+ return new Blob(parts.concat(central,[end]),{type:"application/zip"})}
+async function unzipBinary(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let eocd=-1;
+ for(let i=buf.byteLength-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw new Error("not a valid ZIP file");
+ const count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);const out={};
+ for(let n=0;n<count;n++){if(dv.getUint32(off,true)!==0x02014b50)break;
+  const method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),
+        nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true),
+        lho=dv.getUint32(off+42,true);
+  const name=new TextDecoder().decode(u8.slice(off+46,off+46+nlen));
+  const lnlen=dv.getUint16(lho+26,true),lelen=dv.getUint16(lho+28,true),start=lho+30+lnlen+lelen;
+  const comp=u8.slice(start,start+csize);let data;
+  if(method===0)data=comp;
+  else{const stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+       data=new Uint8Array(await new Response(stream).arrayBuffer())}
+  out[name]=data;off+=46+nlen+elen+clen}
+ return out}
+async function exportPhotoPack(){const withFiles=photos.filter(p=>p._file);
+ if(!withFiles.length){setNotice("Verify photos first, then export the pack.",true);return}
+ const enc=new TextEncoder(),files=[],manifest=[];
+ for(let i=0;i<withFiles.length;i++){const p=withFiles[i];
+  const safe=p.site_id+"_"+p.shot_type.replace(/[^A-Za-z0-9]+/g,"-")+"_"+(i+1)+"_"+p.file.replace(/[^\w.\-]+/g,"_");
+  files.push({name:"photos/"+safe,data:new Uint8Array(await p._file.arrayBuffer())});
+  manifest.push({site_id:p.site_id,shot_type:p.shot_type,file:safe,original_file:p.file,taken:p.taken||"",
+   gps:p.gps||"",device:p.device||"",resolution:p.dims,verdict:p.verdict,checks:p.reason,detected:p.detected||"",hash:p.hash})}
+ files.push({name:"manifest.json",data:enc.encode(JSON.stringify(
+  {siteops_photo_pack:true,exported_at:new Date().toISOString(),exported_by:currentUser||"crew",photos:manifest},null,2))});
+ files.push({name:"verification_report.csv",data:enc.encode(toCSV(manifest))});
+ const site=withFiles[0].site_id;
+ download("CXLogistics_PhotoPack_"+site+"_"+iso(today())+".zip",makeZipStore(files),"application/zip");
+ logAudit("Photo pack exported",site+" · "+withFiles.length+" photos");
+ setNotice("Photo pack exported: "+withFiles.length+" original photo(s) + verification report. Send this ZIP to the remote team.")}
+async function importPhotoPack(buf){const entries=await unzipBinary(buf);
+ const mf=entries["manifest.json"];if(!mf)throw new Error("no manifest.json — not a SiteOps photo pack");
+ const pack=JSON.parse(new TextDecoder().decode(mf));
+ if(!pack.siteops_photo_pack)throw new Error("not a SiteOps photo pack");
+ let added=0;
+ for(const m of pack.photos||[]){const data=entries["photos/"+m.file]||entries[m.file];
+  let thumb="";
+  if(data){try{const bmp=await createImageBitmap(new Blob([data]));
+   let detected="";
+  try{const dets=await SiteCV.detect(bmp);
+   if(dets){const cvv=cvContentVerdict(shot,dets);
+    detected=[...new Set(dets.map(d=>d.cls))].join(", ")||"none";
+    reasons.push(cvv.text);
+    if(cvv.mismatch)downgrade("Engineer review")}
+   else detected="model not loaded";
+  }catch(e){detected="CV check failed"}
+  const tc=document.createElement("canvas");tc.width=148;tc.height=Math.round(148*bmp.height/bmp.width);
+   tc.getContext("2d").drawImage(bmp,0,0,tc.width,tc.height);thumb=tc.toDataURL("image/jpeg",0.7)}catch(e){}}
+  photos.push({site_id:m.site_id,shot_type:m.shot_type,file:m.original_file||m.file,dims:m.resolution||"-",
+   taken:m.taken,gps:m.gps,device:m.device,verdict:m.verdict,reason:m.checks,detected:m.detected||"",hash:m.hash||"",thumb,
+   _file:data?new Blob([data]):null});
+  let reg=DB.cx_quality.find(q=>normId(q.site_id)===normId(m.site_id)&&q.shot_type===m.shot_type);
+  if(!reg){const s=siteById(m.site_id);reg={site_id:m.site_id,shot_type:m.shot_type,
+   required:(PHOTO_MATRIX[s?s.site_type:""]||{})[m.shot_type]||0,received:0,approved:0,
+   last_review_date:iso(today()),reviewer:"Crew pack + engineer"};DB.cx_quality.push(reg)}
+  reg.received=num(reg.received)+1;reg.last_review_date=iso(today());added++}
+ logAudit("Photo pack imported",(pack.exported_by||"crew")+" · "+added+" photos");
+ save();render("CX: Photo QA & COP");
+ return added+" photos received with verdicts — review in CX: Photo QA & COP"}
+
+function exportPhotoReport(){if(!photos.length){setNotice("No photos verified yet.",true);return}
+ download("Photo_Verification_Report_"+iso(today())+".csv",toCSV(photos.map(p=>({site_id:p.site_id,shot_type:p.shot_type,
+ file:p.file,taken:p.taken||"",gps:p.gps||"",device:p.device||"",resolution:p.dims,verdict:p.verdict,detected:p.detected||"",checks:p.reason}))));
+ setNotice("Verification report exported. Send with original photos to the remote team.")}
+
+function vLogMaterial(){const siteRows=filteredSites().filter(s=>yes(s.logistics_in_scope)).map(s=>({...s,_m:materialReadiness(s.site_id)}));
+ const lines=DB.materials.map(m=>{const short=num(m.required_qty)-num(m.delivered_qty)-num(m.allocated_qty)-num(m.in_transit_qty);
+  const late=m.eta&&m.need_by_date&&m.eta>m.need_by_date&&num(m.delivered_qty)<num(m.required_qty);
+  return{...m,_short:Math.max(0,short),_state:short>0?"Short":num(m.delivered_qty)>=num(m.required_qty)?"Delivered":late?"At Risk":"Covered"}});
+ return filterBar()+`<div class="banner">BOM readiness logic: <b>Coverage</b> = delivered + allocated + in-transit vs required. <b>Delivered %</b> is what the CX crew can actually build with. A line can be covered on paper and still miss CX Start if ETA is after Need-By — both are flagged.</div>
+ <div class="panel"><h3>Material readiness by site (pulled into CX readiness gate automatically)</h3>
+ ${table(siteRows,[["site_id","Site",siteLink],["site_type","Type"],["need_by_date","Need-By"],["cx_start_forecast","CX Start fcst (from CX scope)"],
+  ["_m","Delivered",r=>r._m?bar(r._m.deliveredPct):"-"],["_m","Pipeline coverage",r=>r._m?bar(r._m.coveragePct):"-"],
+  ["_m","Short lines",r=>esc(r._m?r._m.short.map(x=>x.material_id+" x"+x.short_by).join(", ")||"None":"No BOM imported")]])}</div>
+ <div class="panel"><h3>BOM lines — shortage &amp; call-off analysis</h3>
+ ${table(lines,[["site_id","Site",siteLink],["material_id","Part"],["description","Description"],["required_qty","Req"],["allocated_qty","Alloc"],["in_transit_qty","In transit"],["delivered_qty","Delivered"],
+  ["_short","Short by"],["need_by_date","Need-By"],["eta","ETA"],["warehouse","Warehouse"],["_state","State",r=>pill(r._state)]])}</div>
+ <div class="panel"><h3>Call-out recommendations</h3><div class="hint">Shortages matched to available stock, oldest aging first. Engineer confirms before call-out.</div>
+ ${table(reallocations(),[["site_id","Site",siteLink],["material_id","Part"],["qty","Qty"],["from","From"],["aging_days","Aging (days)"],["need_by_date","Need-By"],["action","Recommended action"]])}
+ <button class="noprint" onclick="download('Callout_Recommendations.csv',toCSV(reallocations()))">Download call-out list (CSV)</button></div>`}
+function vLogInventory(){const inv=DB.inventory.map(i=>({...i,_b:agingBucket(i.aging_days),
+  _rec:num(i.aging_days)>180?"Scrap / return decision + certificate of destruction":num(i.aging_days)>90?"Reallocate to open shortage or return to supplier":/damaged/i.test(i.condition||"")?"Quarantine — defect / scrap route":"Hold for call-out"}));
+ const buckets=["0-30d","31-60d","61-90d","91-180d",">180d"].map(b=>({bucket:b,lines:inv.filter(i=>i._b===b).length,
+  qty:inv.filter(i=>i._b===b).reduce((n,i)=>n+num(i.qty_available),0)}));
+ return `<div class="grid2"><div class="panel"><h3>Aging profile (customer-owned inventory)</h3>${table(buckets,[["bucket","Aging bucket"],["lines","Lines"],["qty","Qty available"]])}</div>
+ <div class="panel"><h3>Surplus &amp; scrap candidates</h3><div class="hint">Surplus Tracker logic: aged, surplus-flagged or damaged stock with a recommended disposition. Certificates of destruction tracked to closure.</div>
+ ${table(inv.filter(i=>yes(i.surplus)||num(i.aging_days)>90),[["material_id","Part"],["warehouse","Warehouse"],["qty_available","Qty"],["aging_days","Aging"],["owner","Owner"],["condition","Condition"],["_rec","Recommendation"]])}</div></div>
+ <div class="panel"><h3>Logistics Asset Report — all warehouse inventory</h3>
+ ${table(inv,[["material_id","Part"],["description","Description"],["warehouse","Warehouse"],["market","Market"],["qty_available","Qty available"],["aging_days","Aging (days)"],["_b","Bucket",r=>pill(r._b)],["owner","Owner"],["condition","Condition"],["surplus","Surplus"],["_rec","Recommendation"]])}
+ <button class="noprint" onclick="download('Logistics_Asset_Report.csv',toCSV(DB.inventory))">Download Asset Report (CSV)</button>
+ <button class="noprint ghost" onclick="download('Surplus_Tracker.csv',toCSV(DB.inventory.filter(i=>yes(i.surplus))))">Download Surplus Tracker (CSV)</button></div>`}
+function vLogDeliveries(){const del=DB.deliveries.map(d=>({...d,_flag:! /delivered/i.test(d.status||"")&&d.eta&&d.need_by_date&&d.eta>d.need_by_date?"ETA misses Need-By":/delivered/i.test(d.status||"")&&!d.pod?"Delivered, POD missing":"OK"}));
+ return `<div class="panel"><h3>Deliveries, pickups &amp; POD</h3><div class="hint">Inbound/outbound movement with Need-By discipline. Delivered without POD is flagged — milestone actualization needs evidence.</div>
+ ${table(del,[["delivery_id","Delivery"],["site_id","Site",siteLink],["material_id","Part"],["qty","Qty"],["from_warehouse","From"],["status","Status",r=>pill(r.status)],["eta","ETA"],["need_by_date","Need-By"],["pod","POD"],["carrier","Carrier"],["_flag","Flag",r=>pill(r._flag)]])}</div>
+ <div class="panel"><h3>OBF / RMA / EPL / Toe Tag / Lost material cases</h3>
+ ${table(DB.defects.map(d=>({...d,_age:Math.abs(daysTo(d.raised_date)||0),_over:daysTo(d.target_close)!=null&&daysTo(d.target_close)<0&&!/closed/i.test(d.status||"")})),
+  [["case_id","Case"],["site_id","Site",siteLink],["case_type","Type"],["material_id","Part"],["serial","Serial"],["status","Status",r=>pill(r.status)],
+   ["raised_date","Raised"],["_age","Age (days)"],["target_close","Target close"],["_over","Overdue",r=>r._over?pill("Overdue"):"-"],["owner","Owner"],["detail","Detail"]])}
+ <button class="noprint" onclick="download('Defective_Material_Summary.csv',toCSV(DB.defects))">Download Defective Material Summary (CSV)</button></div>`}
+function vRisks(){const acts=actionQueue();
+ return filterBar()+`<div class="panel"><h3>Action queue</h3><div class="hint">Each item shows its trigger, owner and due date.</div>
+ ${table(acts,[["sev","Severity",r=>pill(r.sev)],["scope","Scope",r=>pill(r.scope)],["site_id","Site",siteLink],["title","Trigger"],["action","Action"],["owner","Owner"],["due","Due / SLA"]])}
+ <button class="noprint" onclick="download('Action_Queue.csv',toCSV(actionQueue()))">Download action queue (CSV)</button></div>
+ <div class="grid2"><div class="panel"><h3>Risk, blocker &amp; escalation register</h3>
+ ${table(DB.risks,[["issue_id","ID"],["site_id","Site",siteLink],["workstream","Workstream"],["description","Description"],["severity","Severity",r=>pill(r.severity)],["status","Status",r=>pill(r.status)],["owner","Owner"],["due_date","Due"],["mitigation","Mitigation"]])}</div>
+ <div class="panel"><h3>Punch list — through closure</h3>
+ ${table(DB.punch.map(p=>({...p,_over:daysTo(p.due_date)!=null&&daysTo(p.due_date)<0&&!/closed/i.test(p.status||"")})),
+  [["punch_id","ID"],["site_id","Site",siteLink],["item","Item"],["severity","Severity",r=>pill(r.severity)],["status","Status",r=>pill(r.status)],["owner","Owner"],["due_date","Due"],["_over","Overdue",r=>r._over?pill("Overdue"):"-"],["source","Source"]])}</div></div>`}
+function slaRows(){const M=DB.milestones,done=M.filter(m=>m.actual_date);
+ const onTime=done.filter(m=>m.planned_date&&m.actual_date<=m.planned_date).length;
+ const withEv=done.filter(m=>m.evidence).length;
+ const cxSites=DB.sites.filter(s=>yes(s.cx_in_scope)),readyOk=cxSites.filter(s=>{const r=readiness(s);return r&&!r.crit.length}).length;
+ const matSites=DB.sites.filter(s=>yes(s.logistics_in_scope)).map(s=>materialReadiness(s.site_id)).filter(Boolean);
+ const otif=matSites.filter(m=>m.deliveredPct===100).length;
+ const punchOnTime=DB.punch.filter(p=>daysTo(p.due_date)==null||daysTo(p.due_date)>=0||/closed/i.test(p.status||"")).length;
+ return[
+ {sla:"CX document readiness before First-Day VSS",target:"≥95% on time",current:cxSites.length?pct(readyOk,cxSites.length)+"%":"N/A",basis:readyOk+" of "+cxSites.length+" CX sites with no critical gaps"},
+ {sla:"Milestone actualization with evidence",target:"100% evidence-backed",current:done.length?pct(withEv,done.length)+"%":"N/A",basis:withEv+" of "+done.length+" actualized milestones carry evidence"},
+ {sla:"Milestone on-time completion",target:"≥95%",current:done.length?pct(onTime,done.length)+"%":"N/A",basis:onTime+" of "+done.length+" completed on/before plan"},
+ {sla:"Photo review within 24h / punch comms 1 bus. day",target:"24h / 1 day",current:DB.punch.length?pct(punchOnTime,DB.punch.length)+"% in SLA":"N/A",basis:punchOnTime+" of "+DB.punch.length+" punch items not overdue"},
+ {sla:"COP quality review 2 bus. days; submission 1 bus. day",target:"2d / 1d",current:DB.sites.filter(s=>s.cop_submitted_date).length+" submitted",basis:"Tracked per site in COP register; rejection action plan 1 bus. day"},
+ {sla:"Logistics status update after supplier input",target:"24-48h",current:DB.deliveries.filter(d=>!/delivered/i.test(d.status||"")).length+" open movements",basis:"Critical blockers escalated within 1 business day"},
+ {sla:"On-time delivery vs Need-By (OTIF proxy)",target:"≥95% (to agree)",current:matSites.length?pct(otif,matSites.length)+"% fully delivered":"N/A",basis:otif+" of "+matSites.length+" Logistics sites 100% delivered"},
+ {sla:"First-time delivery completeness",target:"100% (TCR2)",current:DB.materials.filter(m=>num(m.delivered_qty)>=num(m.required_qty)).length+" / "+DB.materials.length+" lines complete",basis:"Line-level completeness across BOMs"},
+ {sla:"Status & milestone accuracy vs evidence",target:"≥98%",current:done.length?pct(withEv,done.length)+"% evidence-backed":"N/A",basis:"Accuracy audit = evidence check on every actualization"}]}
+function vSLA(){const gates=[];DB.sites.forEach(s=>{const g=invoiceGates(s);
+ g.cx.concat(g.log).forEach(x=>gates.push({site_id:s.site_id,site_type:s.site_type,scope:scopeOf(s),gate:x.gate,ready:x.ready?"READY TO INVOICE":"Not yet",evidence:x.evidence}))});
+ return `<div class="panel"><h3>Live SLA / KPI performance — targets taken from both SOWs</h3>
+ ${table(slaRows(),[["sla","Measure"],["target","SOW target"],["current","Current"],["basis","Basis (auditable)"]])}</div>
+ <div class="panel"><h3>Invoice milestone gates — evidence-checked, not date-checked</h3>
+ <div class="hint">CX: 25% Readiness &amp; CX Start · 35% Construction &amp; Final-Day VSS · 40% COP Submission (customer acceptance is not a payment gate). Logistics: 100% at CX Complete. A gate turns READY only when its evidence exists.</div>
+ ${table(gates,[["site_id","Site",siteLink],["site_type","Driver"],["scope","Scope",r=>pill(r.scope)],["gate","Invoice gate"],["ready","Status",r=>pill(r.ready)],["evidence","Evidence required"]])}
+ <button class="noprint" onclick="download('Invoice_Gates.csv',toCSV(invoiceGateRows()))">Download invoice gates (CSV)</button></div>`}
+function invoiceGateRows(){const out=[];DB.sites.forEach(s=>{const g=invoiceGates(s);
+ g.cx.concat(g.log).forEach(x=>out.push({site_id:s.site_id,site_type:s.site_type,scope:scopeOf(s),gate:x.gate,ready:x.ready?"READY":"Not yet",evidence:x.evidence}))});return out}
+function deliverableRows(){const D=[];
+ DB.sites.filter(s=>yes(s.cx_in_scope)).forEach(s=>{const r=readiness(s),c=copReadiness(s.site_id);
+  D.push({scope:"CX",site_id:s.site_id,deliverable:"Readiness Review Record",frequency:"Per site",status:r&&!r.crit.length?"Ready":"Gaps: "+(r?r.crit.join(", "):"")});
+  D.push({scope:"CX",site_id:s.site_id,deliverable:"First-Day VSS Record",frequency:"Per site",status:(DB.milestones.find(m=>m.site_id===s.site_id&&m.milestone==="First-Day VSS"&&m.actual_date)?"Complete":"Pending")});
+  D.push({scope:"CX",site_id:s.site_id,deliverable:"Daily CX Status Update",frequency:"Daily in active CX",status:/complete/i.test(s.status||"")?"Closed":"Auto-drafted daily"});
+  D.push({scope:"CX",site_id:s.site_id,deliverable:"VSS and Photo Review Record",frequency:"Per VSS / SLA",status:c?c.approvedPct+"% photos approved":"No register"});
+  D.push({scope:"CX",site_id:s.site_id,deliverable:"Final-Day VSS Record",frequency:"Per site",status:(DB.milestones.find(m=>m.site_id===s.site_id&&m.milestone==="Final-Day VSS"&&m.actual_date)?"Complete":"Pending")});
+  D.push({scope:"CX",site_id:s.site_id,deliverable:"COP Quality Review",frequency:"Per site",status:c&&c.approvedPct>=95?"Submission-ready":"In review"});
+  D.push({scope:"CX",site_id:s.site_id,deliverable:"COP Submission Record",frequency:"Per submission",status:s.cop_status||"Not started"});
+  D.push({scope:"CX",site_id:s.site_id,deliverable:"Customer Acceptance Evidence",frequency:"Per site",status:s.customer_acceptance||"Pending"});
+  D.push({scope:"CX",site_id:s.site_id,deliverable:"Remote Site Management Report",frequency:"Daily / weekly",status:"Generated in workbook"});});
+ DB.sites.filter(s=>yes(s.logistics_in_scope)).forEach(s=>{const m=materialReadiness(s.site_id);
+  ["Logistics Asset Report","Surplus Tracker","Material Tracker Report","Inventory Report","Risk Analysis Report","Customer Request & Defective Material Summary","Queries / Lost Material Research Report","Planning Object Actuals / Forecast (Site Tracker)"]
+  .forEach(d=>D.push({scope:"Logistics",site_id:s.site_id,deliverable:d,frequency:"Per site / periodic",status:m?m.deliveredPct+"% material delivered":"No BOM"}));});
+ return D}
+function vDeliverables(){const rows=deliverableRows();
+ return `<div class="banner blue">Every SOW deliverable, generated from live data. Download the full Excel workbook (all registers + reports) or individual CSVs for upload into Ericsson-designated tools. This platform supports the system of record — it does not replace Site Tracker / TOR / VQA.</div>
+ <div class="panel"><h3>Deliverables register — CX (9) + Logistics (8), per site</h3>
+ ${table(rows,[["scope","Scope",r=>pill(r.scope)],["site_id","Site",siteLink],["deliverable","Deliverable"],["frequency","Frequency"],["status","Live status"]])}</div>
+ <div class="panel noprint"><h3>Generate reports</h3>
+ <button onclick="exportWorkbook()">Full Excel workbook (all sheets)</button>
+ <button class="ghost" onclick="download('Daily_CX_Status.csv',toCSV(dailyCXRows()))">Daily CX Status</button>
+ <button class="ghost" onclick="download('Material_Tracker.csv',toCSV(DB.materials))">Material Tracker</button>
+ <button class="ghost" onclick="download('Logistics_Asset_Report.csv',toCSV(DB.inventory))">Asset Report</button>
+ <button class="ghost" onclick="download('Surplus_Tracker.csv',toCSV(DB.inventory.filter(i=>yes(i.surplus))))">Surplus Tracker</button>
+ <button class="ghost" onclick="download('Risk_Analysis.csv',toCSV(DB.risks))">Risk Analysis</button>
+ <button class="ghost" onclick="download('Deliverables_Register.csv',toCSV(deliverableRows()))">Deliverables Register</button>
+ <button class="ghost" onclick="window.print()">Print / PDF this view</button></div>`}
+function vAutomation(){return `<div class="grid2">
+ <div class="panel"><h3>Automated checks</h3>
+ ${table([
+  {a:"Cross-scope dependency alerts",w:"CX Start vs material delivered, NBD vs CX plan, CX Complete vs surplus closure. Impossible in separate trackers; this is the core value."},
+  {a:"Readiness gate scoring",w:"Weighted critical-document check before mobilization. Prevents crew roll-out to unready sites."},
+  {a:"BOM shortage + aged-stock reallocation",w:"Matches shortages to oldest surplus first. Cuts new orders and aging simultaneously."},
+  {a:"Milestone / SLA clocks",w:"Business-day slip, overdue, evidence-missing actualizations. SLA defence with an audit trail."},
+  {a:"Photo verification + content check (on-device CV)",w:"EXIF GPS/time, blur, exposure, duplicates, plus local YOLO11n content model (model/ folder): claimed shot type vs detected subject, mismatch flagged for engineer. Photos never altered."},
+  {a:"COP completeness vs photo matrix",w:"Required vs received vs approved per shot type, per site type. No COP surprises at submission."},
+  {a:"Invoice gate evidence check",w:"25/35/40 CX and 100% Logistics gates turn ready only on evidence, protecting revenue and audit."},
+  {a:"Report generation",w:"All 17 SOW deliverables from one dataset. Kills manual tracker re-typing."},
+  {a:"Import auto-mapping",w:"Site Tracker / TOR / VQA / BOM / inventory CSV headers mapped automatically; CX and Logistics site files merge into one registry."}],
+  [["a","Automation"],["w","Value"]])}</div>
+ <div class="panel"><h3>Engineer responsibilities</h3>
+ ${table([
+  {a:"COP content judgement & submission",w:"SOW prohibits AI altering COP. Platform flags; engineer approves and submits in TOR."},
+  {a:"VSS sessions & crew alignment",w:"Human supervision, safety and build-sequence calls."},
+  {a:"Structural / RF / rigging approvals",w:"Licensed / Ericsson-designated authority only."},
+  {a:"Customer & Sr CM communication",w:"Platform drafts status; humans send through approved channels."},
+  {a:"Call-off, scrap & reallocation decisions",w:"Platform recommends with reasons; engineer confirms commercial impact."},
+  {a:"Milestone actualization in systems of record",w:"Platform prepares evidence pack; human actualizes in Site Tracker / TOR / VQA."}],
+  [["a","Manual (engineer)"],["w","Why"]])}
+ <div class="agent">Flags show their reason. Submissions and milestone updates remain in the designated systems of record.</div></div></div>
+ <div class="panel"><h3>Data inputs — import templates</h3><div class="hint">Export CSV from Site Tracker / TOR / VQA / BOM Readiness / Open Order / inventory reports, rename to the template name (or keep any name — headers are auto-mapped), and import. CX and Logistics site files merge by site_id.</div>
+ ${table(TABLES.map(t=>({file:t+".csv",rows:DB[t].length})),[["file","Template / table"],["rows","Rows loaded"]])}
+ <button class="noprint" onclick="downloadTemplates()">Download all templates (CSV)</button>
+ <button class="noprint ghost" onclick="exportJSON()">Backup JSON</button></div>`}
+function siteDetail(id){const s=siteById(id);if(!s)return;const h=siteHealth(s),r=readiness(s),m=materialReadiness(id),c=copReadiness(id),g=invoiceGates(s);
+ $("modalTitle").textContent=id+" — "+(s.site_name||"")+" ("+scopeOf(s)+")";
+ $("modalBody").innerHTML=`<div class="detailgrid">
+ <b>Market / type</b><span>${esc(s.market||"-")} · ${esc(s.site_type||"-")} · ${esc(s.status||"-")}</span>
+ <b>Health</b><span>${h.score} ${pill(h.rag)} ${esc(h.why.join("; ")||"On track")}</span>
+ <b>CX scope</b><span>${yes(s.cx_in_scope)?`Readiness ${r.score}% (${esc(r.gate)}), missing: ${esc(r.missing.join(", ")||"none")} · CX Start ${esc(s.cx_start_actual||s.cx_start_forecast||"-")} · CX Complete ${esc(s.cx_complete_actual||s.cx_complete_forecast||"-")} · COP ${esc(s.cop_status||"-")} · Acceptance ${esc(s.customer_acceptance||"-")}`:"Not in CX scope"}</span>
+ <b>Logistics scope</b><span>${yes(s.logistics_in_scope)?(m?`Material ${m.deliveredPct}% delivered, ${m.coveragePct}% pipeline coverage, short: ${esc(m.short.map(x=>x.material_id+" x"+x.short_by).join(", ")||"none")} · Need-By ${esc(s.need_by_date||"-")}`:"In scope, no BOM imported"):"Not in Logistics scope"}</span>
+ <b>COP photos</b><span>${c?c.approvedPct+"% approved ("+c.appr+"/"+c.req+")":"No photo register"}</span>
+ <b>Open punch</b><span>${openPunch(id).map(p=>esc(p.punch_id+": "+p.item)).join("<br>")||"None"}</span>
+ <b>Invoice gates</b><span>${g.cx.concat(g.log).map(x=>esc(x.gate)+": <b>"+(x.ready?"READY":"Not yet")+"</b>").join("<br>")||"None"}</span></div>
+ <h4>Milestones (both scopes)</h4>${table(DB.milestones.filter(x=>normId(x.site_id)===normId(id)).map(x=>({...x,_st:milestoneState(x)})),
+  [["scope","Scope",x=>pill(x.scope)],["milestone","Milestone"],["planned_date","Planned"],["forecast_date","Forecast"],["actual_date","Actual"],["_st","State",x=>pill(x._st.state)],["evidence","Evidence"]])}`;
+ $("modal").classList.add("show")}
+function closeModal(){$("modal").classList.remove("show")}
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+/* exports */
+function exportJSON(){download("CXLogistics_backup_"+iso(today())+".json",JSON.stringify(DB,null,2),"application/json")}
+const TEMPLATES={
+ "sites.csv":"site_id,site_name,market,customer,site_type,cx_in_scope,logistics_in_scope,status,cx_owner,logistics_owner,build_supplier,cx_start_forecast,cx_start_actual,cx_complete_forecast,cx_complete_actual,need_by_date,cop_status,cop_submitted_date,customer_acceptance,latitude,longitude,cd,rfds,sa_ma,bom_doc,rigging,permit,access,crew_certs,build_plan,cop_template\nDAL-0001,Example Macro,Dallas,Carrier,Macro Carrier Add,Yes,Yes,Planned,CX Lead,Logistics Lead,Build SP,2027-01-10,,2027-01-25,,2027-01-08,Not started,,Pending,32.814,-96.948,Yes,Yes,Yes,Yes,No,Yes,Yes,Yes,Yes,No",
+ "milestones.csv":"site_id,scope,milestone,planned_date,forecast_date,actual_date,evidence,owner,system_ref\nDAL-0001,CX,CX Start,2027-01-10,2027-01-10,,Crew onsite photo,CX Lead,",
+ "cx_quality.csv":"site_id,shot_type,required,received,approved,last_review_date,reviewer\nDAL-0001,Antenna & mount,6,0,0,,CX Engineer",
+ "punch.csv":"punch_id,site_id,item,severity,status,owner,raised_date,due_date,source\nPN-1,DAL-0001,Example punch,Major,Open,Build SP,2027-01-12,2027-01-15,Photo review",
+ "materials.csv":"site_id,material_id,description,required_qty,allocated_qty,in_transit_qty,delivered_qty,need_by_date,eta,warehouse,aging_days,sales_order,tracking_id\nDAL-0001,RRU-8841,Remote Radio Unit,6,0,0,0,2027-01-08,2027-01-07,CRST Dallas,10,SO-1,",
+ "inventory.csv":"material_id,description,warehouse,market,qty_available,aging_days,owner,condition,surplus\nRRU-8841,Remote Radio Unit,CRST Dallas,Dallas,5,132,Customer,Good,Yes",
+ "deliveries.csv":"delivery_id,site_id,material_id,qty,from_warehouse,status,ship_date,eta,need_by_date,pod,carrier\nDL-1,DAL-0001,RRU-8841,6,CRST Dallas,In Transit,2027-01-05,2027-01-07,2027-01-08,,Carrier A",
+ "defects.csv":"case_id,site_id,case_type,material_id,serial,status,raised_date,target_close,owner,detail\nOBF-1,DAL-0001,OBF,RRU-8841,SN001,Open,2027-01-12,2027-01-19,Logistics Lead,Power-on failure",
+ "risks.csv":"issue_id,site_id,workstream,description,severity,status,owner,due_date,mitigation\nRK-1,DAL-0001,CX,Permit pending,High,Open,CX Lead,2027-01-15,Escalate with Sr CM"};
+function downloadTemplates(){Object.keys(TEMPLATES).forEach((k,i)=>setTimeout(()=>download(k,TEMPLATES[k]),i*350));
+ setNotice("Downloading 9 import templates. Fill from Site Tracker / TOR / VQA / BOM exports and re-import.")}
+function exportWorkbook(){const escH=v=>esc(v);
+ const section=(title,rows)=>{if(!rows.length)return `<h2>${escH(title)}</h2><p>No records</p>`;
+  const h=Object.keys(rows[0]);return `<h2>${escH(title)}</h2><table><tr>${h.map(k=>`<th>${escH(k)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${h.map(k=>`<td>${escH(r[k])}</td>`).join("")}</tr>`).join("")}</table>`};
+ const html=`<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>
+:root{--purple:#8315f9;--purple-dark:#6706ce;--purple-soft:#f3eafd;--ink:#14161f;--ink2:#3c4152;--mut:#6b7280;--line:#e5e7ef;--bg:#ffffff;--red:#d92d20;--amber:#b7791f;--green:#0f9d63;--radius:10px;--shadow:0 1px 2px rgba(16,18,40,.05),0 4px 16px rgba(16,18,40,.04)}
+*{box-sizing:border-box}body{margin:0;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:248px;flex:0 0 248px;background:linear-gradient(180deg,#f6f0ff,#ffffff 55%);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:11px;align-items:center;padding:2px 6px 20px;border-bottom:1px solid var(--line)}
+.brand-mark{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,var(--purple),var(--purple-dark));color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:0 4px 14px rgba(131,21,249,.45)}
+.brand-name{font-weight:700;font-size:15px;letter-spacing:-.01em}.brand-sub{font-size:11.5px;color:var(--mut)}
+.nav{padding:14px 0;flex:1}.nav-label{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9aa1b5;margin:16px 8px 8px}.nav-label:first-child{margin-top:0}
+.tab{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px;color:var(--ink2);background:none;border:1px solid transparent;font-weight:500;font-size:13.5px;cursor:pointer;font-family:inherit}
+.tab:hover{background:#ede4ff;color:var(--purple-dark)}.tab.active{background:#e9ddff;color:var(--purple-dark);border-color:#c9a7ff;font-weight:600}
+.sidebar-foot{border-top:1px solid var(--line);padding-top:14px;font-size:11.5px;color:var(--mut)}
+.content{flex:1;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:26px 36px 6px}
+.topbar h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}.subtitle{margin:4px 0 0;color:var(--mut);font-size:14px}
+.badge{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;color:var(--ink2);box-shadow:var(--shadow);margin-top:4px}
+.toolbar{padding:14px 36px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,.filebtn{background:var(--purple);color:#fff;border:0;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit}
+button:hover,.filebtn:hover{background:var(--purple-dark)}
+button.ghost,.filebtn.ghost{background:#fff;color:var(--purple-dark);border:1px solid #e2d4fb}
+button.ghost:hover{background:var(--purple-soft)}
+button.danger{background:#fff;color:var(--red);border:1px solid #f3c6c2}
+input,select,textarea{padding:8px 11px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:inherit;color:var(--ink);background:#fff}
+input:focus,select:focus{outline:2px solid #e2d4fb;border-color:var(--purple)}
+.wrap{padding:18px 36px 30px;max-width:1440px}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;cursor:pointer}
+.card:hover{border-color:#e2d4fb}
+.kpi{font-size:27px;font-weight:800;letter-spacing:-.02em}.kpi.red{color:#ff1744}.kpi.amber{color:#ff9100}.kpi.green{color:#00b248}
+.label{font-size:12px;color:var(--mut);margin-top:2px}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 22px;margin-top:14px}
+.grid2 .panel,.grid3 .panel{margin-top:0}
+.panel h3{margin:0 0 6px;font-size:16px;font-weight:700;letter-spacing:-.01em}.panel .hint{font-size:13px;color:var(--mut);margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{padding:8px;border-bottom:1px solid #eef0f5;text-align:left;vertical-align:top}
+th{background:#f3eafd;color:var(--ink2);font-weight:600;position:sticky;top:0;z-index:2}
+.scroll{max-height:520px;overflow:auto}
+.pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.good{background:#00c853;color:#fff}.warn{background:#ffab00;color:#3d2c00}.bad{background:#ff1744;color:#fff}
+.info{background:#7c4dff;color:#fff}.purp{background:#aa00ff;color:#fff}.grey{background:#78909c;color:#fff}
+.bar{height:8px;background:#eef0f5;border-radius:8px;overflow:hidden;min-width:70px}.bar div{height:100%;background:var(--purple)}
+.bar div.r{background:#ff1744}.bar div.a{background:#ff9100}.bar div.g{background:#00c853}
+.agent{border-left:3px solid var(--purple);background:#faf5ff;padding:9px 12px;margin:8px 0;border-radius:6px;font-size:12.5px}
+.agent.red{border-color:#ff1744;background:#fff0f3}.agent.amber{border-color:#ff9100;background:#fff6e8}
+.notice{margin-left:auto;font-size:12px;padding:7px 10px;border-radius:8px;background:#e8fff1;color:#00692e;max-width:520px}.notice.err{background:#fdecea;color:#9b1c1c}
+.banner{background:#fdf8ec;border:1px solid #f0dfba;color:#6b4e00;padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:13px}
+.banner.blue{background:#f6f0ff;border-color:#d9c2fb;color:var(--ink2)}
+a.site{color:var(--purple-dark);font-weight:600;cursor:pointer;text-decoration:none}a.site:hover{text-decoration:underline}
+.modalback{display:none;position:fixed;inset:0;background:rgba(20,22,31,.5);z-index:999;align-items:center;justify-content:center;padding:18px}
+.modalback.show{display:flex}.modal{background:#fff;border-radius:14px;width:min(900px,97vw);max-height:90vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.modalhead{background:#fff;border-bottom:1px solid var(--line);padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+.modalhead h3{margin:0;font-size:16px}.modalbody{padding:20px}
+.detailgrid{display:grid;grid-template-columns:190px 1fr;gap:7px 14px;font-size:13px}.detailgrid b{color:var(--ink2)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.small{font-size:12px;color:var(--mut)}
+.gantt{position:relative;height:16px;background:#eef0f5;border-radius:4px;min-width:180px}.gantt i{position:absolute;top:3px;height:10px;border-radius:3px;background:var(--purple)}
+.gantt i.late{background:#ff1744}.gantt i.done{background:#00c853}.gantt b{position:absolute;top:0;width:2px;height:16px;background:var(--ink)}
+.thumb{width:74px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+@media(max-width:1150px){.cards{grid-template-columns:repeat(3,1fr)}.grid2,.grid3{grid-template-columns:1fr}
+ .sidebar{width:200px;flex-basis:200px}.topbar,.toolbar,.wrap{padding-left:20px;padding-right:20px}}
+@media(max-width:760px){.shell{flex-direction:column}.sidebar{width:100%;flex:none;height:auto;position:static}.nav{display:flex;flex-wrap:wrap;gap:4px}.tab{width:auto}.nav-label{width:100%}}
+@media print{.sidebar,.toolbar,.noprint{display:none!important}body{background:#fff}.wrap{padding:0}.panel{box-shadow:none}}
+</style></head><body>
+ <h1>SiteOps — SiteOps Workbook (${iso(today())})</h1>
+ ${section("Executive — Action Queue",actionQueue())}${section("Cross-Scope Alerts",crossAlerts())}
+ ${section("Site Registry (both scopes)",DB.sites.map(s=>({...s,scope:scopeOf(s),health:siteHealth(s).score})))}
+ ${section("Milestones",DB.milestones)}${section("Daily CX Status",dailyCXRows())}
+ ${section("COP Photo Register",DB.cx_quality)}${section("Punch List",DB.punch)}
+ ${section("Material Tracker",DB.materials)}${section("Call-Out Recommendations",reallocations())}
+ ${section("Logistics Asset Report",DB.inventory)}${section("Surplus Tracker",DB.inventory.filter(i=>yes(i.surplus)))}
+ ${section("Deliveries",DB.deliveries)}${section("Defective Material Summary",DB.defects)}
+ ${section("Risk Analysis",DB.risks)}${section("SLA KPI",slaRows())}
+ ${section("Invoice Gates",invoiceGateRows())}${section("Deliverables Register",deliverableRows())}
+ </body></html>`;
+ download("CXLogistics_CX_Logistics_Workbook_"+iso(today())+".xls",html,"application/vnd.ms-excel");
+ setNotice("Excel workbook generated: 17 sections covering both SOW deliverable sets.")}
+
+/* ============ data entry, team views, update packs ============ */
+const fld=(id,label,type,val)=>`<label class="small" style="display:block;margin:8px 0">${label}<input id="${id}" type="${type||"text"}" value="${esc(val||"")}" style="display:block;width:100%;margin-top:4px"></label>`;
+const sel=(id,label,opts)=>`<label class="small" style="display:block;margin:8px 0">${label}<select id="${id}" style="display:block;width:100%;margin-top:4px">${opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select></label>`;
+const siteSel=id=>sel(id,"Site",DB.sites.map(x=>x.site_id));
+const gv=id=>{const e=$(id);return e?e.value.trim():""};
+function vEntry(){return `<div class="banner blue">Entry is done here, in the tool. Excel import remains for bulk loads from Site Tracker, TOR, VQA and BOM reports. Every entry is stamped with your name and time — set your name under Team &amp; Updates.</div>
+<div class="grid2">
+<div class="panel"><h3>Add / update site</h3>
+${fld("e_site_id","Site ID *")}${fld("e_site_name","Site name")}${fld("e_market","Market")}
+${sel("e_site_type","Site type",SITE_TYPES)}${sel("e_status","Status",["Planned","In Progress","At Risk","Blocked","Complete"])}
+<label class="small"><input type="checkbox" id="e_cx" checked> CX scope</label>
+<label class="small" style="margin-left:14px"><input type="checkbox" id="e_log" checked> Logistics scope</label>
+${fld("e_cx_owner","CX owner (engineer)", "text", currentRole==="CX Engineer"?currentUser:"")}
+${fld("e_log_owner","Logistics owner","text",currentRole==="Logistics Engineer"?currentUser:"")}
+${fld("e_cx_start","CX Start forecast","date")}${fld("e_cx_complete","CX Complete forecast","date")}${fld("e_need_by","Material Need-By date","date")}${fld("e_lat","Site latitude (for photo GPS verification)")}${fld("e_lon","Site longitude")}
+<button onclick="saveSiteEntry()">Save site</button></div>
+<div class="panel"><h3>Update milestone</h3>
+${siteSel("m_site")}${sel("m_scope","Scope",["CX","Logistics"])}
+${sel("m_name","Milestone",CX_MILESTONES.concat(LOG_MILESTONES))}
+${fld("m_planned","Planned date","date")}${fld("m_forecast","Forecast date","date")}${fld("m_actual","Actual date","date")}
+${fld("m_evidence","Evidence reference (required to actualize)")}
+<button onclick="saveMilestoneEntry()">Save milestone</button>
+<p class="small">Actual date without evidence is flagged in Milestones &amp; Forecast, per SOW.</p></div></div>
+<div class="grid2">
+<div class="panel"><h3>Add punch item</h3>
+${siteSel("p_site")}${fld("p_item","Item *")}${sel("p_sev","Severity",["Critical","Major","Minor"])}
+${fld("p_owner","Owner","text","Build SP")}${fld("p_due","Due date","date")}
+<button onclick="savePunchEntry()">Add punch item</button></div>
+<div class="panel"><h3>Add / update material line</h3>
+${siteSel("t_site")}${fld("t_part","Part number *")}${fld("t_desc","Description")}
+${fld("t_req","Required qty","number")}${fld("t_alloc","Allocated qty","number")}
+${fld("t_transit","In-transit qty","number")}${fld("t_deliv","Delivered qty","number")}
+${fld("t_need","Need-By date","date")}${fld("t_eta","ETA","date")}${fld("t_wh","Warehouse")}
+<button onclick="saveMaterialEntry()">Save material line</button></div></div>
+<div class="panel"><h3>Add risk / defect case</h3><div class="grid3"><div>
+${siteSel("r_site")}${sel("r_kind","Type",["Risk / blocker","OBF","RMA / EPL","Lost material"])}</div><div>
+${fld("r_desc","Description *")}${sel("r_sev","Severity / status",["Critical","High","Medium","Open","Research","Awaiting ERF"])}</div><div>
+${fld("r_owner","Owner","text",currentUser)}${fld("r_due","Due / target close","date")}</div></div>
+<button onclick="saveRiskEntry()">Add record</button></div>`}
+function saveSiteEntry(){const id=gv("e_site_id");if(!id){setNotice("Site ID is required.",true);return}
+ let s=siteById(id);const isNew=!s;if(!s){s={site_id:id};DB.sites.push(s)}
+ Object.assign(s,{site_name:gv("e_site_name")||s.site_name||"",market:gv("e_market")||s.market||"",
+  site_type:gv("e_site_type"),status:gv("e_status"),cx_in_scope:$("e_cx").checked?"Yes":"No",
+  logistics_in_scope:$("e_log").checked?"Yes":"No",cx_owner:gv("e_cx_owner")||s.cx_owner||"",
+  logistics_owner:gv("e_log_owner")||s.logistics_owner||"",
+  cx_start_forecast:gv("e_cx_start")||s.cx_start_forecast||"",cx_complete_forecast:gv("e_cx_complete")||s.cx_complete_forecast||"",
+  need_by_date:gv("e_need_by")||s.need_by_date||"",latitude:gv("e_lat")||s.latitude||"",longitude:gv("e_lon")||s.longitude||""});
+ touch(s);logAudit(isNew?"Site added":"Site updated",id+" ("+scopeOf(s)+")");save();render("Site Control Tower");
+ setNotice("Saved site "+id+" — "+scopeOf(s)+".")}
+function saveMilestoneEntry(){const site=gv("m_site"),name=gv("m_name");
+ let m=DB.milestones.find(x=>normId(x.site_id)===normId(site)&&x.milestone===name);
+ if(!m){m={site_id:site,milestone:name};DB.milestones.push(m)}
+ Object.assign(m,{scope:gv("m_scope"),planned_date:gv("m_planned")||m.planned_date||"",
+  forecast_date:gv("m_forecast")||m.forecast_date||"",actual_date:gv("m_actual")||m.actual_date||"",
+  evidence:gv("m_evidence")||m.evidence||"",owner:currentUser||m.owner||""});
+ touch(m);logAudit("Milestone updated",site+" · "+name+(m.actual_date?" · actual "+m.actual_date:""));
+ save();render("Milestones & Forecast");setNotice("Milestone saved: "+site+" · "+name)}
+function savePunchEntry(){if(!gv("p_item")){setNotice("Punch item description is required.",true);return}
+ const rec=touch({punch_id:"PN-"+(1000+DB.punch.length+1),site_id:gv("p_site"),item:gv("p_item"),
+  severity:gv("p_sev"),status:"Open",owner:gv("p_owner"),raised_date:iso(today()),due_date:gv("p_due"),source:"Data entry"});
+ DB.punch.push(rec);logAudit("Punch added",rec.site_id+" · "+rec.item);save();render("Risks, Punch & Actions");
+ setNotice("Punch item added for "+rec.site_id)}
+function saveMaterialEntry(){const site=gv("t_site"),part=gv("t_part");
+ if(!part){setNotice("Part number is required.",true);return}
+ let m=DB.materials.find(x=>normId(x.site_id)===normId(site)&&normId(x.material_id)===normId(part));
+ if(!m){m={site_id:site,material_id:part};DB.materials.push(m)}
+ Object.assign(m,{description:gv("t_desc")||m.description||"",required_qty:gv("t_req")||m.required_qty||0,
+  allocated_qty:gv("t_alloc")||m.allocated_qty||0,in_transit_qty:gv("t_transit")||m.in_transit_qty||0,
+  delivered_qty:gv("t_deliv")||m.delivered_qty||0,need_by_date:gv("t_need")||m.need_by_date||"",
+  eta:gv("t_eta")||m.eta||"",warehouse:gv("t_wh")||m.warehouse||""});
+ touch(m);logAudit("Material updated",site+" · "+part);save();render("Logistics: BOM & Material");
+ setNotice("Material line saved: "+site+" · "+part)}
+function saveRiskEntry(){if(!gv("r_desc")){setNotice("Description is required.",true);return}
+ const kind=gv("r_kind");
+ if(kind==="Risk / blocker"){const rec=touch({issue_id:"RK-"+(1000+DB.risks.length+1),site_id:gv("r_site"),
+   workstream:"CX",description:gv("r_desc"),severity:gv("r_sev"),status:"Open",owner:gv("r_owner"),
+   due_date:gv("r_due"),mitigation:""});DB.risks.push(rec);logAudit("Risk added",rec.site_id+" · "+rec.description)}
+ else{const rec=touch({case_id:kind.split(" ")[0]+"-"+(1000+DB.defects.length+1),site_id:gv("r_site"),
+   case_type:kind,material_id:"",serial:"",status:/Open|Research|Awaiting/.test(gv("r_sev"))?gv("r_sev"):"Open",
+   raised_date:iso(today()),target_close:gv("r_due"),owner:gv("r_owner"),detail:gv("r_desc")});
+  DB.defects.push(rec);logAudit("Defect case added",rec.site_id+" · "+kind)}
+ save();render("Risks, Punch & Actions");setNotice("Record added for "+gv("r_site"))}
+function workload(){const owners={};
+ DB.sites.forEach(s=>{[s.cx_owner,s.logistics_owner].filter(Boolean).forEach(o=>{
+  owners[o]=owners[o]||{owner:o,sites:0,red:0,overdue:0,punch:0,actions:0};
+  owners[o].sites++;if(siteHealth(s).rag==="Red")owners[o].red++})});
+ DB.milestones.forEach(m=>{if(m.owner&&owners[m.owner]&&milestoneState(m).state==="Overdue")owners[m.owner].overdue++});
+ openPunch().forEach(p=>{if(owners[p.owner])owners[p.owner].punch++});
+ actionQueue().forEach(a=>{if(owners[a.owner])owners[a.owner].actions++});
+ return Object.values(owners).sort((a,b)=>b.red-a.red||b.sites-a.sites)}
+function vTeam(){return `<div class="grid2">
+<div class="panel"><h3>Your identity on this device</h3>
+${fld("u_name","Your name (match the owner name on your sites)","text",currentUser)}
+${sel("u_role","Role",["Project Manager","CX Engineer","Logistics Engineer"])}
+<button onclick="saveIdentity()">Save identity</button>
+<p class="small">Engineers: set your name, then use <b>My sites</b> in any list to see only your sites. Project Manager: leave My sites off to see the full portfolio. Your name is stamped on every entry you make.</p></div>
+<div class="panel"><h3>How 5 engineers + 1 PM work together</h3>
+<div class="agent"><b>Today (this file):</b> each engineer keeps their copy, enters updates in Data Entry, then exports an <b>update pack</b>. The PM imports all packs here — records merge by site/milestone/part, newest update wins, nothing is overwritten silently. The PM's copy becomes the consolidated project view.</div>
+<div class="agent"><b>Live central version (next step):</b> the same screens hosted once on a shared server with a central database and logins. Engineers update their sites from anywhere, the PM sees everything in real time, no packs. No licence cost — it needs a host and user accounts, which is a deployment decision for you.</div>
+<button onclick="exportPack()">Export my update pack</button>
+<span class="small">PM: import packs with the Import button at the top.</span></div></div>
+<div class="panel"><h3>Engineer workload — PM view</h3>
+${table(workload(),[["owner","Owner"],["sites","Sites"],["red","Red-health sites"],["overdue","Overdue milestones"],["punch","Open punch owned"],["actions","Open actions"]])}</div>
+<div class="panel"><h3>Recent updates</h3>
+${table(audit.slice(0,30).map(a=>({when:String(a.at).slice(0,16).replace("T"," "),by:a.by,role:a.role,action:a.action,detail:a.detail})),
+ [["when","When"],["by","By"],["role","Role"],["action","Action"],["detail","Detail"]])}</div>`}
+function saveIdentity(){currentUser=gv("u_name");currentRole=gv("u_role");
+ localStorage.setItem("siteops_user",currentUser);localStorage.setItem("siteops_role",currentRole);
+ logAudit("Identity set",currentUser+" · "+currentRole);render(active);
+ setNotice("Identity saved: "+currentUser+" ("+currentRole+"). Use My sites to filter to your sites.")}
+function exportPack(){download("CXLogistics_UpdatePack_"+(currentUser||"user").replace(/\s+/g,"_")+"_"+iso(today())+".json",
+ JSON.stringify({siteops_pack:true,exported_by:currentUser,role:currentRole,exported_at:new Date().toISOString(),db:DB,audit},null,2),
+ "application/json");setNotice("Update pack exported. Send it to the Project Manager for merging.")}
+const MERGE_KEYS={sites:r=>normId(r.site_id),milestones:r=>normId(r.site_id)+"|"+r.milestone,
+ cx_quality:r=>normId(r.site_id)+"|"+r.shot_type,punch:r=>r.punch_id,
+ materials:r=>normId(r.site_id)+"|"+normId(r.material_id),
+ inventory:r=>normId(r.material_id)+"|"+r.warehouse,deliveries:r=>r.delivery_id,
+ defects:r=>r.case_id,risks:r=>r.issue_id};
+function mergePack(pack){let added=0,updated=0,skipped=0;const src=pack.db||{};
+ TABLES.forEach(t=>{(src[t]||[]).forEach(rec=>{const key=MERGE_KEYS[t](rec);
+  const ex=DB[t].find(r=>MERGE_KEYS[t](r)===key);
+  if(!ex){DB[t].push(rec);added++}
+  else if((rec._updated_at||"")>(ex._updated_at||"")){Object.assign(ex,rec);updated++}
+  else skipped++})});
+ (pack.audit||[]).forEach(a=>{if(!audit.some(x=>x.at===a.at&&x.detail===a.detail))audit.push(a)});
+ audit.sort((a,b)=>String(b.at).localeCompare(String(a.at)));audit=audit.slice(0,300);
+ try{localStorage.setItem("siteops_audit",JSON.stringify(audit))}catch(e){}
+ logAudit("Update pack merged","from "+(pack.exported_by||"unknown")+": "+added+" added, "+updated+" updated, "+skipped+" older/skipped");
+ return added+" added, "+updated+" updated, "+skipped+" skipped (older)"}
+
+function render(view){active=view||active;buildTabs();
+ const V={"Executive Dashboard":vDashboard,"Site Control Tower":vControlTower,"Milestones & Forecast":vMilestones,
+ "CX: Readiness & VSS":vCXReadiness,"CX: Photo QA & COP":vPhotoCOP,"Logistics: BOM & Material":vLogMaterial,
+ "Logistics: Inventory & Aging":vLogInventory,"Logistics: Deliveries & Defects":vLogDeliveries,
+ "Risks, Punch & Actions":vRisks,"SLA / KPI & Invoice Gates":vSLA,"Deliverables & Reports":vDeliverables,"Automation & Data":vAutomation,"Data Entry":vEntry,"Team & Updates":vTeam,"Crew Photo Upload":vCrew};
+ $("content").innerHTML=(DB.sites.length?"":`<div class="banner">No data loaded. Click <b>Load sample portfolio</b> to see the automation working, or import your CSV exports.</div>`)+(V[active]?V[active]():"");
+ window.scrollTo(0,0)}
+$("files").addEventListener("change",e=>importFiles(Array.from(e.target.files)));
+$("clock").textContent=new Date().toLocaleString([],{dateStyle:"medium",timeStyle:"short"});
+if(!restore()){loadSample()}else{render(active);setNotice("Restored your saved portfolio from this device. Import fresh exports to update.")}
+</script>
+</body></html>
