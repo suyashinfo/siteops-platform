@@ -167,7 +167,8 @@ let DB={}; TABLES.forEach(t=>DB[t]=[]);
 let photos=[]; // on-device photo QA results (not persisted as images)
 let qaSiteSel="",qaShotSel="";
 let active="Executive Dashboard", scopeFilter="All", searchQ="", myOnly=false;
-let currentUser=localStorage.getItem("siteops_user")||"", currentRole=localStorage.getItem("siteops_role")||"Project Manager";
+const safeGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+let currentUser=safeGet("siteops_user")||"", currentRole=safeGet("siteops_role")||"Project Manager";
 let audit=[]; try{audit=JSON.parse(localStorage.getItem("siteops_audit")||"[]")}catch(e){}
 function touch(r){r._updated_at=new Date().toISOString();r._updated_by=currentUser||currentRole;return r}
 function logAudit(action,detail){audit.unshift({at:new Date().toISOString(),by:currentUser||currentRole,role:currentRole,action,detail});audit=audit.slice(0,300);try{localStorage.setItem("siteops_audit",JSON.stringify(audit))}catch(e){}}
@@ -1239,7 +1240,7 @@ ${table(workload(),[["owner","Owner"],["sites","Sites"],["red","Red-health sites
 ${table(audit.slice(0,30).map(a=>({when:String(a.at).slice(0,16).replace("T"," "),by:a.by,role:a.role,action:a.action,detail:a.detail})),
  [["when","When"],["by","By"],["role","Role"],["action","Action"],["detail","Detail"]])}</div>`}
 function saveIdentity(){currentUser=gv("u_name");currentRole=gv("u_role");if(!currentUser){setNotice("Enter your name first.",true);return}
- localStorage.setItem("siteops_user",currentUser);localStorage.setItem("siteops_role",currentRole);
+ try{localStorage.setItem("siteops_user",currentUser);localStorage.setItem("siteops_role",currentRole)}catch(e){}
  logAudit("Identity set",currentUser+" · "+currentRole);render(active);
  setNotice("Identity saved: "+currentUser+" ("+currentRole+"). Use My sites to filter to your sites.")}
 function exportPack(){download("CXLogistics_UpdatePack_"+(currentUser||"user").replace(/\s+/g,"_")+"_"+iso(today())+".json",
